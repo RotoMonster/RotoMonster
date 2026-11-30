@@ -5866,3 +5866,6 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 .rm-posv-pos { margin-right: 6px; white-space: nowrap; }
 
 .rm-sbc-when { font-size: .72rem; color: var(--color-text-secondary); white-space: nowrap; }
+
+.rm-tv-exact .tweet-card-player-row:not(.tweet-card-player-row--exact) { display: none; }
+.rm-tv-exact #tv-box .tweet-card:not(:has(.tweet-card-player-row--exact)) { display: none; }

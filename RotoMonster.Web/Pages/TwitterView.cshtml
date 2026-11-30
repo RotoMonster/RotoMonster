@@ -26,6 +26,17 @@
     btn.addEventListener('click', function () { var h = !document.body.classList.contains('rm-tv-hide-all'); try { localStorage.setItem('rm-tv-hide-all', h ? '1' : '0'); } catch (e) {} apply(h); });
 })();
 </script>
+            <button type="button" class="btn btn-sm rm-at-b" id="tv-exact">Exact Matches</button>
+            <script>
+(function () {
+    var btn = document.getElementById('tv-exact');
+    if (!btn) return;
+    function get() { try { return localStorage.getItem('rm-tv-exact') === '1'; } catch (e) { return false; } }
+    function apply(on) { document.body.classList.toggle('rm-tv-exact', on); btn.classList.toggle('rm-tv-on', on); }
+    apply(get());
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('rm-tv-exact'); try { localStorage.setItem('rm-tv-exact', on ? '1' : '0'); } catch (e) {} apply(on); });
+})();
+</script>
             <button type="button" class="btn btn-sm rm-at-b@(Model.State.Paused ? " rm-tv-on" : "")" id="tv-pause">@(Model.State.Paused ? "Resume" : "Pause")</button>
         </div>
     </div>
