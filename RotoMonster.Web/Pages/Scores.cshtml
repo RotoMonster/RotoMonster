@@ -150,10 +150,15 @@
                                     {
                                         <span class="rm-sbc-state rm-sbc-state--live">@StateText(game)</span>
                                         <span class="rm-sbc-bar"><span style="width:@Math.Max(4, Math.Min(100, game.PercentComplete))%"></span></span>
+                                        <span class="rm-sbc-sub rm-sbc-when">@game.EasternTime.ToString("ddd h:mm tt")</span>
                                     }
                                     else
                                     {
                                         <span class="rm-sbc-state">@(finished ? "Final" : game.EasternTime.ToString("ddd h:mm tt"))</span>
+                                        @if (finished)
+                                        {
+                                            <span class="rm-sbc-sub rm-sbc-when">@game.EasternTime.ToString("ddd h:mm tt")</span>
+                                        }
                                         @if (anyProj)
                                         {
                                             <span class="rm-sbc-sub">projected</span>

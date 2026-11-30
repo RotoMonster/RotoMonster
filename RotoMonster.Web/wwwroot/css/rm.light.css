@@ -5864,3 +5864,5 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 .rm-pt-scroll::-webkit-scrollbar-thumb:hover, .rm-pt-hbar::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); background-clip: padding-box; }
 
 .rm-posv-pos { margin-right: 6px; white-space: nowrap; }
+
+.rm-sbc-when { font-size: .72rem; color: var(--color-text-secondary); white-space: nowrap; }

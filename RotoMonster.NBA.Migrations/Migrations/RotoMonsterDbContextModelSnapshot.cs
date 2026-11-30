@@ -2091,6 +2091,10 @@ namespace RotoMonster.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+
+                    b.Property<byte?>("NewsLevel")
+                        .HasColumnType("tinyint");
+
                     b.Property<string>("OwningUserId")
                         .HasColumnType("nvarchar(max)");
 

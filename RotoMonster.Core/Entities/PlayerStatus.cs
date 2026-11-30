@@ -25,6 +25,7 @@ namespace RotoMonster.Core
         public DateTime? DateDeleted { get; set; }
         public string DeletedByUserId { get; set; }
         public short? GamePercent { get; set; }
+        public byte? NewsLevel { get; set; }
 
         public Player Player { get; set; }
         public PlayerStatusType PlayerStatusType { get; set; }

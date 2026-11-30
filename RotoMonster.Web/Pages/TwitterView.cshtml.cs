@@ -193,7 +193,8 @@ namespace RotoMonster.Pages
                 Subject = Trim(result.NewsTitle),
                 Comment = Trim(result.NewsDetails),
                 Source = tweet.CantBeSource ? null : "@" + tweet.ScreenUsername,
-                SourceUrl = Trim(result.SourceURL) ?? (tweet.CantBeSource ? null : TweetUrl(tweet))
+                SourceUrl = Trim(result.SourceURL) ?? (tweet.CantBeSource ? null : TweetUrl(tweet)),
+                NewsLevel = result.NewsLevel.HasValue ? (byte?)(byte)result.NewsLevel.Value : null
             });
             await _db.SaveChangesAsync(ct);
             return null;
@@ -317,6 +318,7 @@ namespace RotoMonster.Pages
                     NewsTitle = ncTitle.Length > 0 ? ncTitle : null,
                     NewsDetails = ncDetails.Length > 0 ? ncDetails : null,
                     SourceURL = s.SourceUrl,
+                    NewsLevel = s.NewsLevel.HasValue ? (NewsLevel)s.NewsLevel.Value : NewsLevel.Low,
                     TimeSinceCreated = now - s.DateAdded,
                     UserCanEdit = true,
                     UserCanDelete = true,
@@ -353,6 +355,8 @@ namespace RotoMonster.Pages
             s.Subject = Trim(r.NewsTitle);
             s.Comment = Trim(r.NewsDetails);
             s.SourceUrl = Trim(r.SourceURL);
+            if (r.NewsLevel.HasValue)
+                s.NewsLevel = (byte)r.NewsLevel.Value;
             await _db.SaveChangesAsync(ct);
             return null;
         }
