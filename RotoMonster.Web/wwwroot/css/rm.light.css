@@ -1908,20 +1908,20 @@ table.table > :not(caption) > * > * {
 
 /* rm-own-badge */
 .own-badge {
-    --own-badge-starting-bg: #00b33c;
-    --own-badge-bench-bg: #89dca5;
-    --own-badge-ir-bg: #89dca5;
-    --own-badge-other-starting-bg: #acb3b9;
-    --own-badge-other-bench-bg: #e2e6e9;
-    --own-badge-other-ir-bg: #e2e6e9;
-    --own-badge-waiver-bg: #6b7f92;
-    --own-badge-starting-fg: #ffffff;
-    --own-badge-bench-fg: #ffffff;
-    --own-badge-ir-fg: #ffffff;
-    --own-badge-other-starting-fg: #ffffff;
-    --own-badge-other-bench-fg: #ffffff;
-    --own-badge-other-ir-fg: #ffffff;
-    --own-badge-waiver-fg: #dbe4ec;
+    --own-badge-starting-bg: #339900;
+    --own-badge-bench-bg: #86DF86;
+    --own-badge-ir-bg: #86DF86;
+    --own-badge-other-starting-bg: #CC9900;
+    --own-badge-other-bench-bg: #EAD595;
+    --own-badge-other-ir-bg: #EAD595;
+    --own-badge-waiver-bg: #D9D9D9;
+    --own-badge-starting-fg: #FFFFFF;
+    --own-badge-bench-fg: #FFFFFF;
+    --own-badge-ir-fg: #FFFFFF;
+    --own-badge-other-starting-fg: #FFFFFF;
+    --own-badge-other-bench-fg: #FFFFFF;
+    --own-badge-other-ir-fg: #FFFFFF;
+    --own-badge-waiver-fg: #DBE4EC;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5869,3 +5869,5 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 
 .rm-tv-exact .tweet-card-player-row:not(.tweet-card-player-row--exact) { display: none; }
 .rm-tv-exact #tv-box .tweet-card:not(:has(.tweet-card-player-row--exact)) { display: none; }
+
+.own-badge.own-badge--waiver { background: transparent; color: var(--color-text-primary); font-weight: 600; box-shadow: none; }
