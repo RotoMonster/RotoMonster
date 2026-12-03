@@ -26,6 +26,7 @@ namespace RotoMonster.Core
         public string DeletedByUserId { get; set; }
         public short? GamePercent { get; set; }
         public byte? NewsLevel { get; set; }
+        public int? PlayerInjuryId { get; set; }
 
         public Player Player { get; set; }
         public PlayerStatusType PlayerStatusType { get; set; }

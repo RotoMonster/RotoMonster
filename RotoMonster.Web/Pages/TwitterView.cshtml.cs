@@ -174,29 +174,20 @@ namespace RotoMonster.Pages
                     .FirstOrDefaultAsync(ct);
             }
 
-            var now = DateTime.UtcNow;
-            var active = await _db.PlayerStatuses.Where(s => s.PlayerId == playerId && s.IsActive).ToListAsync(ct);
-            foreach (var s in active)
-            {
-                s.IsActive = false;
-                s.DateDeactivated = now;
-            }
-
-            _db.PlayerStatuses.Add(new RotoMonster.Core.PlayerStatus
+            var injury = _data.AddManualInjury(new RotoMonster.Core.PlayerInjury
             {
                 PlayerId = playerId,
-                IsActive = true,
+                PlayerStatus = type.Title,
+                InjuryStatus = type.Title,
                 PlayerStatusTypeId = type.Id,
                 PlayerStatusTagTypeId = tagId,
                 OwningUserId = User.FindFirstValue(ClaimTypes.NameIdentifier),
-                DateAdded = now,
-                Subject = Trim(result.NewsTitle),
+                Description = Trim(result.NewsTitle),
                 Comment = Trim(result.NewsDetails),
                 Source = tweet.CantBeSource ? null : "@" + tweet.ScreenUsername,
                 SourceUrl = Trim(result.SourceURL) ?? (tweet.CantBeSource ? null : TweetUrl(tweet)),
                 NewsLevel = result.NewsLevel.HasValue ? (byte?)(byte)result.NewsLevel.Value : null
-            });
-            await _db.SaveChangesAsync(ct);
+            }, null);
             return null;
         }
 
@@ -289,6 +280,13 @@ namespace RotoMonster.Pages
                 .Take(StatusLimit)
                 .ToListAsync(ct);
 
+            var injuryIds = rows.Where(r => r.PlayerInjuryId.HasValue).Select(r => r.PlayerInjuryId.Value).ToList();
+            var injuryProviders = await _db.PlayerInjuries.AsNoTracking()
+                .Where(i => injuryIds.Contains(i.Id))
+                .Select(i => new { i.Id, i.FantasyProviderId })
+                .ToDictionaryAsync(i => i.Id, i => i.FantasyProviderId, ct);
+            var manualProviderId = _data.GetFantasyProvider(RMSqlData.ManualInjuryProviderName)?.Id;
+
             var now = DateTime.UtcNow;
             foreach (var s in rows)
             {
@@ -321,7 +319,7 @@ namespace RotoMonster.Pages
                     NewsLevel = s.NewsLevel.HasValue ? (NewsLevel)s.NewsLevel.Value : NewsLevel.Low,
                     TimeSinceCreated = now - s.DateAdded,
                     UserCanEdit = true,
-                    UserCanDelete = true,
+                    UserCanDelete = !s.PlayerInjuryId.HasValue || (injuryProviders.TryGetValue(s.PlayerInjuryId.Value, out var injuryProviderId) && injuryProviderId == manualProviderId),
                     IsEditing = State.EditStatusId == s.Id,
                     StatusTypeOptions = options.Item1,
                     StatusTypeTagOptions = options.Item2
@@ -331,15 +329,17 @@ namespace RotoMonster.Pages
 
         private async Task<string> SaveStatusAsync(int id, NewsCardResult r, CancellationToken ct)
         {
-            var s = await _db.PlayerStatuses.FirstOrDefaultAsync(x => x.Id == id, ct);
+            var s = await _db.PlayerStatuses.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, ct);
             if (s == null) return "That status no longer exists.";
 
+            var typeId = s.PlayerStatusTypeId;
             if (!string.IsNullOrWhiteSpace(r.StatusTypeText))
             {
                 var type = _data.GetPlayerStatusTypeByName(r.StatusTypeText.Trim());
                 if (type == null) return "Unknown status: " + r.StatusTypeText;
-                s.PlayerStatusTypeId = type.Id;
+                typeId = type.Id;
             }
+            var typeTitle = await _db.PlayerStatusTypes.AsNoTracking().Where(t => t.Id == typeId).Select(t => t.Title).FirstOrDefaultAsync(ct);
 
             int? tagId = null;
             if (!string.IsNullOrWhiteSpace(r.StatusTypeTag))
@@ -351,13 +351,21 @@ namespace RotoMonster.Pages
                     .FirstOrDefaultAsync(ct);
             }
 
-            s.PlayerStatusTagTypeId = tagId;
-            s.Subject = Trim(r.NewsTitle);
-            s.Comment = Trim(r.NewsDetails);
-            s.SourceUrl = Trim(r.SourceURL);
-            if (r.NewsLevel.HasValue)
-                s.NewsLevel = (byte)r.NewsLevel.Value;
-            await _db.SaveChangesAsync(ct);
+            _data.AddManualInjury(new RotoMonster.Core.PlayerInjury
+            {
+                PlayerId = s.PlayerId,
+                PlayerStatus = typeTitle,
+                InjuryStatus = typeTitle,
+                PlayerStatusTypeId = typeId,
+                PlayerStatusTagTypeId = tagId,
+                Description = Trim(r.NewsTitle),
+                Comment = Trim(r.NewsDetails),
+                Source = s.Source,
+                SourceUrl = Trim(r.SourceURL),
+                NewsLevel = r.NewsLevel.HasValue ? (byte?)(byte)r.NewsLevel.Value : s.NewsLevel,
+                EstimatedReturnDate = s.EstimatedReturnDate,
+                OwningUserId = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            }, null);
             return null;
         }
 
@@ -366,12 +374,24 @@ namespace RotoMonster.Pages
             var s = await _db.PlayerStatuses.FirstOrDefaultAsync(x => x.Id == id, ct);
             if (s == null) return "That status no longer exists.";
 
+            if (s.PlayerInjuryId.HasValue)
+            {
+                var injury = await _db.PlayerInjuries.FirstOrDefaultAsync(i => i.Id == s.PlayerInjuryId.Value, ct);
+                var manualId = _data.GetFantasyProvider(RMSqlData.ManualInjuryProviderName)?.Id;
+                if (injury != null && injury.FantasyProviderId != manualId)
+                    return "Statuses from " + (injury.Source ?? "a provider") + " can't be deleted. Post a new status to override it.";
+                if (injury != null)
+                    _db.PlayerInjuries.Remove(injury);
+            }
+
             var now = DateTime.UtcNow;
             s.IsActive = false;
             s.DateDeactivated = now;
             s.DateDeleted = now;
             s.DeletedByUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             await _db.SaveChangesAsync(ct);
+
+            _data.ResolvePlayerStatuses(new List<int> { s.PlayerId }, false);
             return null;
         }
 

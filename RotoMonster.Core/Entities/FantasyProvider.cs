@@ -12,5 +12,6 @@ namespace RotoMonster.Core
         public bool IsDefault { get; set; }
         public string LeagueURL { get; set; }
         public int DisplayOrder { get; set; }
+        public bool UseForStatuses { get; set; }
     }
 }

@@ -594,6 +594,9 @@ namespace RotoMonster.NFL.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("UseForStatuses")
+                        .HasColumnType("bit");
+
                     b.Property<int>("DisplayOrder")
                         .HasColumnType("int");
 
@@ -2014,6 +2017,24 @@ namespace RotoMonster.NFL.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("FantasyProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<byte?>("NewsLevel")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("OwningUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PlayerStatusTagTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PlayerStatusTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");
 
@@ -2063,6 +2084,9 @@ namespace RotoMonster.NFL.Migrations.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("PlayerInjuryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Comment")
                         .HasColumnType("nvarchar(max)");

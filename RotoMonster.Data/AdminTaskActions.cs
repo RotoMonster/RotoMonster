@@ -80,27 +80,17 @@ namespace RotoMonster.Data
             var type = _data.GetPlayerStatusTypeByName(status)
                 ?? throw new InvalidOperationException($"No status type for {status}");
 
-            var now = DateTime.UtcNow;
-            var active = await _db.PlayerStatuses.Where(s => s.PlayerId == playerId && s.IsActive).ToListAsync(ct);
-            foreach (var s in active)
-            {
-                s.IsActive = false;
-                s.DateDeactivated = now;
-            }
-
-            _db.PlayerStatuses.Add(new PlayerStatus
+            _data.AddManualInjury(new PlayerInjury
             {
                 PlayerId = playerId,
-                GameId = ActionJson.Int(data, "gameId"),
-                IsActive = true,
+                PlayerStatus = type.Title,
+                InjuryStatus = type.Title,
                 PlayerStatusTypeId = type.Id,
-                DateAdded = now,
                 Comment = ActionJson.Str(data, "comment") ?? ActionJson.Str(data, "injury"),
                 Source = ActionJson.Str(data, "source") ?? "RotoMonster",
                 SourceUrl = ActionJson.Str(data, "sourceUrl"),
                 EstimatedReturnDate = ActionJson.Date(data, "estimatedReturnDate")
-            });
-            await _db.SaveChangesAsync(ct);
+            }, ActionJson.Int(data, "gameId"));
 
             return $"Posted {type.Title} for {player.FirstName} {player.LastName}";
         }

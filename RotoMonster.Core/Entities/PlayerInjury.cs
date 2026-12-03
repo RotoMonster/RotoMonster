@@ -19,6 +19,12 @@ namespace RotoMonster.Core
         public DateTime? UpdateDate { get; set; }
         public DateTime? EstimatedReturnDate { get; set; }
         public string Source { get; set; }
+        public int? FantasyProviderId { get; set; }
+        public int? PlayerStatusTypeId { get; set; }
+        public byte? NewsLevel { get; set; }
+        public int? PlayerStatusTagTypeId { get; set; }
+        public string SourceUrl { get; set; }
+        public string OwningUserId { get; set; }
 
         public TimeSpan TimeSince
         {
