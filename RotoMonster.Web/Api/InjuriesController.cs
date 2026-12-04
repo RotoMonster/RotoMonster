@@ -28,12 +28,14 @@ namespace RotoMonster.Api
         private readonly IRMData _data;
         private readonly IConfiguration _config;
         private readonly ILogger<InjuriesController> _logger;
+        private readonly AdminTaskService _tasks;
 
-        public InjuriesController(IRMData data, IConfiguration config, ILogger<InjuriesController> logger)
+        public InjuriesController(IRMData data, AdminTaskService tasks, IConfiguration config, ILogger<InjuriesController> logger)
         {
             _data = data;
             _config = config;
             _logger = logger;
+            _tasks = tasks;
         }
 
         [HttpPost("espn")]
@@ -58,6 +60,9 @@ namespace RotoMonster.Api
 
                 var incoming = new List<PlayerInjury>();
                 var unmatched = new List<string>();
+                var positions = new HashSet<string>(_data.GetActualPositionAbbreviations(), StringComparer.OrdinalIgnoreCase);
+                var unmatchedTasks = new List<AdminTask>();
+                int otherPositions = 0;
                 int feedCount = 0, healthyCount = 0, matchedByName = 0;
 
                 using (var doc = JsonDocument.Parse(json))
@@ -83,6 +88,16 @@ namespace RotoMonster.Api
                             if (!e.TryGetProperty("athlete", out var athlete))
                                 continue;
 
+                            string espnPosition = null;
+                            if (athlete.TryGetProperty("position", out var athletePosition) && athletePosition.ValueKind == JsonValueKind.Object)
+                                espnPosition = Str(athletePosition, "abbreviation");
+                            var ourPosition = OurPosition(espnPosition);
+                            if (ourPosition != null && positions.Count > 0 && !positions.Contains(ourPosition))
+                            {
+                                otherPositions++;
+                                continue;
+                            }
+
                             var m = AthleteIdRegex.Match(athlete.GetRawText());
                             int playerId;
                             if (m.Success && playerMap.TryGetValue(m.Groups[1].Value, out var mapped))
@@ -98,7 +113,16 @@ namespace RotoMonster.Api
                                     ?? _data.FindPlayerIdByNameAndTeam((Str(athlete, "firstName") ?? "") + " " + (Str(athlete, "lastName") ?? ""), teamCode);
                                 if (byName == null)
                                 {
-                                    unmatched.Add((Str(athlete, "displayName") ?? "?") + (teamCode != null ? " " + teamCode : ""));
+                                    var unmatchedName = Str(athlete, "displayName") ?? "?";
+                                    unmatched.Add(unmatchedName + (teamCode != null ? " " + teamCode : ""));
+                                    if (ourPosition != null && positions.Contains(ourPosition))
+                                    unmatchedTasks.Add(new AdminTask
+                                    {
+                                        Text = "ESPN injury didn't match a player: " + unmatchedName + " (" + (ourPosition ?? "?") + (teamCode != null ? ", " + teamCode : "") + ") - " + status,
+                                        IsAdminOnly = true,
+                                        Source = "ESPN injuries",
+                                        DedupeKey = "espn-injury-unmatched-" + (m.Success ? m.Groups[1].Value : unmatchedName.ToLowerInvariant())
+                                    });
                                     continue;
                                 }
                                 playerId = byName.Value;
@@ -143,6 +167,9 @@ namespace RotoMonster.Api
                     }
                 }
 
+                foreach (var task in unmatchedTasks)
+                    _tasks.Add(task);
+
                 var imported = _data.ImportProviderInjuries(provider, incoming);
                 var resolved = _data.ResolvePlayerStatuses(null, reset);
 
@@ -153,6 +180,7 @@ namespace RotoMonster.Api
                     healthy = healthyCount,
                     matched = incoming.Count,
                     matchedByName,
+                    otherPositions,
                     unmatched = unmatched.Count,
                     unmatchedSample = unmatched.Take(25),
                     imported,
@@ -186,6 +214,15 @@ namespace RotoMonster.Api
             if (title.Contains("NHL")) return "hockey/nhl";
             if (title.Contains("MLB")) return "baseball/mlb";
             return null;
+        }
+
+        private static string OurPosition(string espn)
+        {
+            if (string.IsNullOrWhiteSpace(espn)) return null;
+            var p = espn.Trim().ToUpperInvariant();
+            if (p == "K") return "PK";
+            if (p == "FB") return "RB";
+            return p;
         }
 
         private static string Str(JsonElement e, string name)

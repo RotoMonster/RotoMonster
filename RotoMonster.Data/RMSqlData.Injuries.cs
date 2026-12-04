@@ -29,6 +29,7 @@ namespace RotoMonster.Data
         InjuryResolveResult ResolvePlayerStatuses(List<int> playerIds, bool resetStatuses);
         PlayerInjury AddManualInjury(PlayerInjury injury, int? gameId);
         int? FindPlayerIdByNameAndTeam(string fullName, string teamCode);
+        List<string> GetActualPositionAbbreviations();
     }
 
     public partial class RMSqlData
@@ -51,6 +52,14 @@ namespace RotoMonster.Data
             if (c == "WSH") return "WAS";
             if (c == "JAX") return "JAC";
             return c;
+        }
+
+        public List<string> GetActualPositionAbbreviations()
+        {
+            return db.Positions.AsNoTracking()
+                .Where(p => p.IsActualPosition && p.Abbreviation != null)
+                .Select(p => p.Abbreviation.Trim())
+                .ToList();
         }
 
         public int? FindPlayerIdByNameAndTeam(string fullName, string teamCode)
