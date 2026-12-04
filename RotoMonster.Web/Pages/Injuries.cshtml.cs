@@ -106,7 +106,7 @@ namespace RotoMonster.Pages
                     r.Mine = r.DisplayPlayer.IsMyPlayer ? (r.DisplayPlayer.IsActive ? 2 : 1) : 0;
             }
 
-            Rows = Rows.OrderByDescending(r => r.Own ?? -1).ThenBy(r => r.MinutesAgo).ToList();
+            Rows = Rows.OrderBy(r => r.MinutesAgo).ThenByDescending(r => r.Own ?? -1).ToList();
 
             var dark = Request.Cookies["monster-theme"] == "dark";
             News.Strip = true;

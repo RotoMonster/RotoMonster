@@ -85,8 +85,8 @@
                     {
                         <th class="rm-injp-sort rm-injp-fit" data-sort="ret" aria-sort="none">Return</th>
                     }
-                    <th class="rm-injp-sort rm-injp-fit" data-sort="age" aria-sort="none">Updated</th>
-                    <th class="rm-injp-sort rm-injp-fit tdr" data-sort="own" aria-sort="descending">Own%</th>
+                    <th class="rm-injp-sort rm-injp-fit" data-sort="age" aria-sort="ascending">Updated</th>
+                    <th class="rm-injp-sort rm-injp-fit tdr" data-sort="own" aria-sort="none">Own%</th>
                     <th class="rm-injp-sort rm-injp-fit tdr" data-sort="start" aria-sort="none">Start%</th>
                 </tr>
             </thead>
@@ -158,7 +158,7 @@
     var count = document.getElementById('injpCount');
     var none = document.getElementById('injpNone');
     var filters = { group: '', pos: '' };
-    var sortKey = 'own', sortDir = -1;
+    var sortKey = 'age', sortDir = 1;
 
     function apply() {
         var q = (search.value || '').trim().toLowerCase();

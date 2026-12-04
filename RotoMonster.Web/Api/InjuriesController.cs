@@ -118,7 +118,7 @@ namespace RotoMonster.Api
                                     if (ourPosition != null && positions.Contains(ourPosition))
                                     unmatchedTasks.Add(new AdminTask
                                     {
-                                        Text = "ESPN injury didn't match a player: " + unmatchedName + " (" + (ourPosition ?? "?") + (teamCode != null ? ", " + teamCode : "") + ") - " + status,
+                                        Text = "ESPN injury didn't match a player: " + unmatchedName + " (" + (ourPosition ?? "?") + (teamCode != null ? ", " + teamCode : "") + (m.Success ? ", ESPN ID " + m.Groups[1].Value : "") + ") - " + status,
                                         IsAdminOnly = true,
                                         Source = "ESPN injuries",
                                         DedupeKey = "espn-injury-unmatched-" + (m.Success ? m.Groups[1].Value : unmatchedName.ToLowerInvariant())
