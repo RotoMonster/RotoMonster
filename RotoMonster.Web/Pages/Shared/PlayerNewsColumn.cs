@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
+using RotoMonster.Data;
 using RotoMonsterUI;
 
 namespace RotoMonster.Pages
@@ -20,6 +22,47 @@ namespace RotoMonster.Pages
 
     public static class PlayerNewsCards
     {
+        public static async Task<Dictionary<int, Tuple<List<string>, List<string>>>> LeagueOwnershipAsync(IRMData db, string userId, IEnumerable<int> playerIds)
+        {
+            var result = new Dictionary<int, Tuple<List<string>, List<string>>>();
+            if (string.IsNullOrEmpty(userId)) return result;
+            var ids = new HashSet<int>(playerIds);
+            foreach (var id in ids)
+                result[id] = Tuple.Create(new List<string>(), new List<string>());
+
+            foreach (var league in await db.GetTrackedUserLeaguesAsync(userId))
+            {
+                var roster = await db.GetUserLeagueTeamPlayersAsync(league);
+                if (roster.Count == 0) continue;
+                var owner = roster.GroupBy(p => p.PlayerId).ToDictionary(g => g.Key, g => g.First().UserLeagueTeam);
+                var name = string.IsNullOrWhiteSpace(league.Title) ? "League " + league.Id : league.Title.Trim();
+                foreach (var id in ids)
+                {
+                    if (!owner.TryGetValue(id, out var team))
+                        result[id].Item2.Add(name);
+                    else if (team != null && team.ProviderId == league.MyProviderTeamId)
+                        result[id].Item1.Add(name);
+                }
+            }
+            return result;
+        }
+
+        public static bool OwnsAny(Dictionary<int, Tuple<List<string>, List<string>>> leagues, int playerId)
+        {
+            return leagues != null && leagues.TryGetValue(playerId, out var l) && l.Item1.Count > 0;
+        }
+
+        public static NewsCardInput WithLeagues(NewsCardInput card, Dictionary<int, Tuple<List<string>, List<string>>> leagues, int playerId)
+        {
+            if (leagues != null && leagues.TryGetValue(playerId, out var l))
+            {
+                card.UserOwnLeagues = l.Item1;
+                card.UserFreeAgentLeagues = l.Item2;
+                if (l.Item1.Count > 0) card.IsMyPlayer = true;
+            }
+            return card;
+        }
+
         public static string Group(RotoMonster.Core.PlayerStatus ps)
         {
             if (ps == null || ps.PlayerStatusType == null) return "other";

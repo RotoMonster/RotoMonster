@@ -287,6 +287,7 @@ namespace RotoMonster.Pages
                 .ToDictionaryAsync(i => i.Id, i => i.FantasyProviderId, ct);
             var manualProviderId = _data.GetFantasyProvider(RMSqlData.ManualInjuryProviderName)?.Id;
 
+            var leagueOwn = await PlayerNewsCards.LeagueOwnershipAsync(_data, User.FindFirstValue(ClaimTypes.NameIdentifier), rows.Select(r => r.PlayerId));
             var currentByPlayer = rows.Where(r => r.IsActive).GroupBy(r => r.PlayerId).ToDictionary(g => g.Key, g => g.First());
             var now = DateTime.UtcNow;
             foreach (var s in rows)
@@ -302,7 +303,7 @@ namespace RotoMonster.Pages
                 if (typeTitle.Length > 0 && ncDetails.StartsWith(typeTitle + " - ", StringComparison.OrdinalIgnoreCase)) ncDetails = ncDetails.Substring(typeTitle.Length + 3).Trim();
                 var ncTitle = (s.Subject ?? "").Trim();
                 if (ncTitle.Length > 0 && ncDetails.IndexOf(ncTitle, StringComparison.OrdinalIgnoreCase) >= 0) ncTitle = "";
-                State.Statuses.Add(new NewsCardInput
+                State.Statuses.Add(PlayerNewsCards.WithLeagues(new NewsCardInput
                 {
                     NewsId = s.Id,
                     DisplayPlayerInput = Display(s.PlayerId, name, rm != null ? rm.TeamCode : ""),
@@ -326,7 +327,7 @@ namespace RotoMonster.Pages
                     IsEditing = State.EditStatusId == s.Id,
                     StatusTypeOptions = options.Item1,
                     StatusTypeTagOptions = options.Item2
-                });
+                }, leagueOwn, s.PlayerId));
             }
         }
 

@@ -96,6 +96,8 @@ namespace RotoMonster.Pages
 
             if (selectedLeague != null && picked.Count > 0)
                 await db.FillDisplayPlayerUserLeagueTeamsAsync(selectedLeague, picked.Select(i => i.Item3).ToList());
+            var leagueOwn = await PlayerNewsCards.LeagueOwnershipAsync(db, UserId, picked.Select(i => i.Item1.PlayerId));
+            HasMine = HasMine || leagues.Count > 0;
 
             var today = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, Game.DisplayZone).Date;
 
@@ -149,7 +151,7 @@ namespace RotoMonster.Pages
                     Time = local.ToString("h:mm tt", CultureInfo.InvariantCulture),
                     LocalDate = local.Date,
                     Own = i.Item4,
-                    Mine = selectedLeague != null && i.Item3.IsMyPlayer,
+                    Mine = (selectedLeague != null && i.Item3.IsMyPlayer) || PlayerNewsCards.OwnsAny(leagueOwn, ps.PlayerId),
                     SourceUrl = ps.SourceUrl
                 });
             }

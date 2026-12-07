@@ -106,13 +106,19 @@ namespace RotoMonster.Pages
                     r.Mine = r.DisplayPlayer.IsMyPlayer ? (r.DisplayPlayer.IsActive ? 2 : 1) : 0;
             }
 
+            var leagueOwn = await PlayerNewsCards.LeagueOwnershipAsync(db, UserId, Rows.Select(r => r.PlayerStatus.PlayerId));
+            foreach (var r in Rows)
+                if (r.Mine == 0 && PlayerNewsCards.OwnsAny(leagueOwn, r.PlayerStatus.PlayerId))
+                    r.Mine = 1;
+            HasMine = HasMine || leagues.Count > 0;
+
             Rows = Rows.OrderBy(r => r.MinutesAgo).ThenByDescending(r => r.Own ?? -1).ToList();
 
             var dark = Request.Cookies["monster-theme"] == "dark";
             News.Strip = true;
             News.SeeAllUrl = Url.Content("~/News");
             News.Cards = Rows.OrderBy(r => r.MinutesAgo).Take(40)
-                .Select(r => PlayerNewsCards.FromStatus(r.PlayerStatus, r.DisplayPlayer, db.Sport, r.Own, r.Mine > 0, dark))
+                .Select(r => PlayerNewsCards.WithLeagues(PlayerNewsCards.FromStatus(r.PlayerStatus, r.DisplayPlayer, db.Sport, r.Own, r.Mine > 0, dark), leagueOwn, r.PlayerStatus.PlayerId))
                 .ToList();
         }
 

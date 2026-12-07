@@ -5873,3 +5873,6 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 .own-badge.own-badge--waiver { background: transparent; color: var(--color-text-primary); font-weight: 600; box-shadow: none; }
 .news-card-source-text, .news-card-test-source-text { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; opacity: 0.6; white-space: nowrap; }
 .rm-injp-toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.news-card-player-status { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.news-card-current-status { margin-left: 0.25rem; }
+.news-card-counts { cursor: default; }
