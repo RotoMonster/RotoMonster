@@ -24,7 +24,7 @@
 
     <script>
         $(function () {
-            $.ajax("/api/players/",
+            $.ajax("@Url.Content("~/api/players/")",
                 { method: "get" })
                 .then(function (response) {
                     $("#players").dataTable({

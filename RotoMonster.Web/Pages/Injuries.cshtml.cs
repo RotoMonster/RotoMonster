@@ -110,7 +110,7 @@ namespace RotoMonster.Pages
 
             var dark = Request.Cookies["monster-theme"] == "dark";
             News.Strip = true;
-            News.SeeAllUrl = "/News";
+            News.SeeAllUrl = Url.Content("~/News");
             News.Cards = Rows.OrderBy(r => r.MinutesAgo).Take(40)
                 .Select(r => PlayerNewsCards.FromStatus(r.PlayerStatus, r.DisplayPlayer, db.Sport, r.Own, r.Mine > 0, dark))
                 .ToList();

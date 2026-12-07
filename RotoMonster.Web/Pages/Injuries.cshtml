@@ -60,16 +60,23 @@
                 }
             </div>
         </div>
-        @if (Model.HasMine)
-        {
-            <div class="rm-filter-section modern-filter-row" data-title="Display">
-                <label class="rm-injp-toggle" for="injpMine">
-                    <input type="checkbox" id="injpMine" />
+        <div class="rm-filter-section modern-filter-row" data-title="Display">
+            <div class="rm-injp-toggles">
+                <label class="rm-injp-toggle" for="injpZero">
+                    <input type="checkbox" id="injpZero" />
                     <span class="rm-injp-sw"></span>
-                    <span>Only my players</span>
+                    <span>Hide 0% Players</span>
                 </label>
+                @if (Model.HasMine)
+                {
+                    <label class="rm-injp-toggle" for="injpMine">
+                        <input type="checkbox" id="injpMine" />
+                        <span class="rm-injp-sw"></span>
+                        <span>Only my players</span>
+                    </label>
+                }
             </div>
-        }
+        </div>
     </div>
 
     <div class="rm-injp-main">
@@ -155,6 +162,7 @@
     var search = document.getElementById('injpSearch');
     var team = document.getElementById('injpTeam');
     var mine = document.getElementById('injpMine');
+    var zero = document.getElementById('injpZero');
     var count = document.getElementById('injpCount');
     var none = document.getElementById('injpNone');
     var filters = { group: '', pos: '' };
@@ -168,7 +176,8 @@
                 && (!team.value || r.dataset.team === team.value)
                 && (!filters.group || r.dataset.group === filters.group)
                 && (!filters.pos || r.dataset.pos.indexOf(' ' + filters.pos + ' ') >= 0)
-                && (!mine || !mine.checked || r.dataset.mine !== '0');
+                && (!mine || !mine.checked || r.dataset.mine !== '0')
+                && (!zero || !zero.checked || parseFloat(r.dataset.own) > 0);
             r.hidden = !ok;
             if (ok) shown++;
         });
@@ -209,6 +218,7 @@
     search.addEventListener('input', apply);
     team.addEventListener('change', apply);
     if (mine) mine.addEventListener('change', apply);
+    if (zero) zero.addEventListener('change', apply);
     apply();
 })();
 </script>

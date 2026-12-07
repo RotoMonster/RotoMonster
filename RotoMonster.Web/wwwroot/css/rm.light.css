@@ -5791,7 +5791,7 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 .rm-lo--avail { background: #60a5fa; color: #0b1e3f; }
 
 /* rm-nf */
-.rm-nf { max-width: 1240px; }
+.rm-nf { max-width: 1240px; margin-left: 0; }
 .rm-nf-mine { margin: 4px 0 26px; padding: 16px 20px 6px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-bg-card, var(--color-bg-secondary)); }
 .rm-nf-mine-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
 .rm-nf-mine-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-primary); }
@@ -5871,3 +5871,5 @@ a.rm-news-row-time:hover { text-decoration: underline; }
 .rm-tv-exact #tv-box .tweet-card:not(:has(.tweet-card-player-row--exact)) { display: none; }
 
 .own-badge.own-badge--waiver { background: transparent; color: var(--color-text-primary); font-weight: 600; box-shadow: none; }
+.news-card-source-text, .news-card-test-source-text { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; opacity: 0.6; white-space: nowrap; }
+.rm-injp-toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; }

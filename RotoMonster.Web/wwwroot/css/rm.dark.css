@@ -766,3 +766,5 @@ td.tdleft {
 .rm-pp-rg-pts[style*="--vc"] { background: var(--vc); color: #0f172a; }
 
 .own-badge.own-badge--waiver { background: transparent; color: var(--color-text-primary); font-weight: 600; box-shadow: none; }
+.news-card-source-text, .news-card-test-source-text { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; opacity: 0.6; white-space: nowrap; }
+.rm-injp-toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; }

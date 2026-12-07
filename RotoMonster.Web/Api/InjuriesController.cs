@@ -170,6 +170,15 @@ namespace RotoMonster.Api
                 foreach (var task in unmatchedTasks)
                     _tasks.Add(task);
 
+                var own = _data.GetAllDefaultOwnershipPlayers(DateTime.UtcNow)
+                    .GroupBy(o => o.PlayerId)
+                    .ToDictionary(g => g.Key, g => g.First().OwnershipPercent);
+                foreach (var inj in incoming)
+                {
+                    var o = own.TryGetValue(inj.PlayerId, out var v) ? v : 0;
+                    inj.NewsLevel = (byte)(o <= 0 ? 1 : o < 50 ? 2 : 3);
+                }
+
                 var imported = _data.ImportProviderInjuries(provider, incoming);
                 var resolved = _data.ResolvePlayerStatuses(null, reset);
 

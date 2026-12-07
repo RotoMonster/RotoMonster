@@ -275,7 +275,7 @@ namespace RotoMonster.Pages
                 .Include(s => s.PlayerStatusType)
                 .Include(s => s.PlayerStatusTagType)
                 .Include(s => s.Player)
-                .Where(s => s.IsActive && s.DateDeleted == null)
+                .Where(s => s.DateDeleted == null)
                 .OrderByDescending(s => s.DateAdded)
                 .Take(StatusLimit)
                 .ToListAsync(ct);
@@ -287,6 +287,7 @@ namespace RotoMonster.Pages
                 .ToDictionaryAsync(i => i.Id, i => i.FantasyProviderId, ct);
             var manualProviderId = _data.GetFantasyProvider(RMSqlData.ManualInjuryProviderName)?.Id;
 
+            var currentByPlayer = rows.Where(r => r.IsActive).GroupBy(r => r.PlayerId).ToDictionary(g => g.Key, g => g.First());
             var now = DateTime.UtcNow;
             foreach (var s in rows)
             {
@@ -295,6 +296,7 @@ namespace RotoMonster.Pages
                 var name = rm != null ? rm.Name : (s.Player != null ? ((s.Player.FirstName ?? "") + " " + (s.Player.LastName ?? "")).Trim() : "");
                 var typeTitle = s.PlayerStatusType != null ? s.PlayerStatusType.Title : "";
                 var tagTitle = s.PlayerStatusTagType != null ? s.PlayerStatusTagType.Title : null;
+                currentByPlayer.TryGetValue(s.PlayerId, out var cur);
 
                 var ncDetails = (s.Comment ?? "").Trim();
                 if (typeTitle.Length > 0 && ncDetails.StartsWith(typeTitle + " - ", StringComparison.OrdinalIgnoreCase)) ncDetails = ncDetails.Substring(typeTitle.Length + 3).Trim();
@@ -308,14 +310,15 @@ namespace RotoMonster.Pages
                     IsDarkMode = dark,
                     StatusTypeText = typeTitle,
                     StatusTypeColorCode = s.PlayerStatusType != null ? s.PlayerStatusType.BackgroundColor : null,
-                    CurrentStatusTypeColorCode = s.PlayerStatusType != null ? s.PlayerStatusType.BackgroundColor : null,
+                    CurrentStatusTypeColorCode = cur?.PlayerStatusType?.BackgroundColor,
                     StatusTypeTag = tagTitle,
-                    CurrentStatusTypeText = typeTitle,
-                    CurrentStatusTypeTag = tagTitle,
-                    CurrentStatusNewsTitle = s.Subject,
+                    CurrentStatusTypeText = cur?.PlayerStatusType?.Title,
+                    CurrentStatusTypeTag = cur?.PlayerStatusTagType?.Title,
+                    CurrentStatusNewsTitle = cur?.Subject,
                     NewsTitle = ncTitle.Length > 0 ? ncTitle : null,
                     NewsDetails = ncDetails.Length > 0 ? ncDetails : null,
                     SourceURL = s.SourceUrl,
+                    Source = s.Source,
                     NewsLevel = s.NewsLevel.HasValue ? (NewsLevel)s.NewsLevel.Value : NewsLevel.Low,
                     TimeSinceCreated = now - s.DateAdded,
                     UserCanEdit = true,

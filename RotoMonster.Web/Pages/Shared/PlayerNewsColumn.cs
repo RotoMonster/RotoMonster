@@ -82,6 +82,7 @@ namespace RotoMonster.Pages
                 NewsTitle = title.Length > 0 ? title : null,
                 NewsDetails = details.Length > 0 ? details : null,
                 SourceURL = s.SourceUrl,
+                Source = s.Source,
                 TimeSinceCreated = DateTime.UtcNow - s.DateAdded,
                 OwnPercent = own,
                 IsMyPlayer = mine,

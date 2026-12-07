@@ -36,7 +36,7 @@
                     }
                     else
                     {
-                        <span class="rm-news-row-time">@ago</span>
+                        <span class="rm-news-row-time">@(string.IsNullOrEmpty(card.Source) ? ago : ago + " \u00b7 " + card.Source)</span>
                     }
                 </div>
             }

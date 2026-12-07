@@ -6,7 +6,7 @@
         $("#@Model").autocomplete({
             minLength: 2,
             source: function (request, response) {
-                $.getJSON('/api/postapi/search', { term: request.term }, function (data) {
+                $.getJSON('@Url.Content("~/api/postapi/search")', { term: request.term }, function (data) {
                     response(data.slice(0, 12));
                 });
             },

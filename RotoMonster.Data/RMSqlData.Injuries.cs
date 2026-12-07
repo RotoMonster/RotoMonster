@@ -158,6 +158,7 @@ namespace RotoMonster.Data
                         old.Description = inj.Description;
                         old.EstimatedReturnDate = inj.EstimatedReturnDate;
                         old.UpdateDate = inj.UpdateDate;
+                        old.NewsLevel = inj.NewsLevel;
                         old.DownloadDate = now;
                         result.Updated++;
                     }
