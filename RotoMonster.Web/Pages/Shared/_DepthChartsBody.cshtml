@@ -84,7 +84,16 @@
                                             <a asp-page="/Players" asp-route-playerId="@dp.SeasonPlayer.PlayerId" asp-route-l="@Model.SelectedUserLeagueId">@dp.SeasonPlayer.Player.ForwardName</a>
                                             @if (dp.Positions != null && dp.Positions.Count > 0)
                                             {
-                                                <span class="rm-dc-elig">@string.Join(" \u00b7 ", dp.Positions.Where(x => x != null).Select(x => (x.Abbreviation ?? "").Trim()))</span>
+                                                <span class="rm-dc-elig">
+                                                    @{ var eligFirst = true; }
+                                                    @foreach (var ep in dp.Positions.Where(x => x != null))
+                                                    {
+                                                        var epAb = (ep.Abbreviation ?? "").Trim();
+                                                        if (!eligFirst) { <text> &middot; </text> }
+                                                        eligFirst = false;
+                                                        <span class="pos-@epAb.ToLowerInvariant()">@epAb</span>
+                                                    }
+                                                </span>
                                             }
                                             @if (Model.ShowPositionPercents && dp.PlayerPositionPercents != null)
                                             {
