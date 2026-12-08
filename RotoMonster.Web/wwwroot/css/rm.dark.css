@@ -795,3 +795,56 @@ td.tdleft {
 @media (max-width: 768px) {
     .modern-filter-row .rm-modern-select-wrap, .rm-injp-panel .rm-modern-select-wrap { flex: 0 0 auto !important; width: 100% !important; }
 }
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center !important; column-gap: 14px; row-gap: 2px; padding-top: 8px; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item { margin: 0 !important; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown { flex: 0 0 100%; text-align: right; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-menu { text-align: left; }
+    .navbar .navbar-collapse .navbar-nav .nav-link { padding-top: 6px; padding-bottom: 6px; }
+    .navbar .navbar-collapse .navbar-right { display: flex; justify-content: flex-end; width: 100%; padding: 8px 0 4px; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav { column-gap: 6px; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item:not(.dropdown) > .nav-link { padding-left: 4px !important; padding-right: 4px !important; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown > .nav-link { padding-right: 4px; }
+    .navbar .navbar-collapse .navbar-right { padding-right: 4px; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown { order: 1; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item:not(.dropdown) { order: 2; }
+    .navbar .navbar-collapse .navbar-nav::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item:has(.rm-sport-switch) { order: 3; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-menu, .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-item { text-align: right; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .rm-helper-item { align-items: flex-end; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-menu { width: max-content; min-width: 200px; max-width: 100%; margin-left: auto; text-align: left; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-item { text-align: left; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .rm-helper-item { align-items: flex-start; }
+}
+@media (max-width: 575.98px) {
+    .navbar > .container-fluid { justify-content: flex-start; column-gap: 12px; }
+    .navbar .navbar-toggler { order: -1; }
+    .navbar .navbar-collapse .navbar-nav { justify-content: flex-start; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown { text-align: left; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown .dropdown-menu { width: 100%; max-width: none; margin-left: 0; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item:not(.dropdown) > .nav-link:first-child { padding-left: 0 !important; }
+    .navbar .navbar-collapse .navbar-right { justify-content: flex-start; padding-left: 0; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav > .nav-item.dropdown > .nav-link { padding-left: 0 !important; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item > .nav-link.ms-2 { margin-left: 0 !important; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item:not(.dropdown) > .nav-link { padding-left: 0 !important; padding-right: 8px !important; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-right .nav-link { padding-left: 12px !important; padding-right: 12px !important; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-right .navbar-nav > .nav-item > .nav-link { padding-left: 12px !important; padding-right: 12px !important; }
+}
+@media (max-width: 575.98px) {
+    .navbar .navbar-collapse .navbar-nav > .nav-item > .nav-link:has(.rm-sport-switch) { background: transparent !important; padding-right: 0 !important; }
+    .navbar .navbar-collapse .navbar-nav > .nav-item > .nav-link:has(.rm-sport-switch):hover { opacity: 0.8; }
+}
