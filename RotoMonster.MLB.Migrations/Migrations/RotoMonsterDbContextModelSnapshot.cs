@@ -2017,6 +2017,15 @@ namespace RotoMonster.MLB.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<double?>("AiCost")
+                        .HasColumnType("float");
+
+                    b.Property<int?>("AiPlayerStatusTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProviderPlayerStatusTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("FantasyProviderId")
                         .HasColumnType("int");
 

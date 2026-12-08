@@ -25,6 +25,9 @@ namespace RotoMonster.Core
         public int? PlayerStatusTagTypeId { get; set; }
         public string SourceUrl { get; set; }
         public string OwningUserId { get; set; }
+        public int? ProviderPlayerStatusTypeId { get; set; }
+        public int? AiPlayerStatusTypeId { get; set; }
+        public double? AiCost { get; set; }
 
         public TimeSpan TimeSince
         {

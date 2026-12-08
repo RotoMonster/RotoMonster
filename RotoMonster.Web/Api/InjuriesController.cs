@@ -59,6 +59,7 @@ namespace RotoMonster.Api
                     .ToDictionary(g => g.Key, g => g.First().PlayerId);
 
                 var incoming = new List<PlayerInjury>();
+                var longComments = new Dictionary<string, string>();
                 var unmatched = new List<string>();
                 var positions = new HashSet<string>(_data.GetActualPositionAbbreviations(), StringComparer.OrdinalIgnoreCase);
                 var unmatchedTasks = new List<AdminTask>();
@@ -151,6 +152,7 @@ namespace RotoMonster.Api
                             if (e.TryGetProperty("type", out var type) && type.ValueKind == JsonValueKind.Object)
                                 injuryStatus = Str(type, "description");
 
+                            longComments[Str(e, "id") ?? ""] = Str(e, "longComment");
                             incoming.Add(new PlayerInjury
                             {
                                 PlayerId = playerId,
@@ -179,6 +181,7 @@ namespace RotoMonster.Api
                     inj.NewsLevel = (byte)(o <= 0 ? 1 : o < 50 ? 2 : 3);
                 }
 
+                var ai = await ClassifyStatusesAsync(provider, incoming, longComments);
                 var imported = _data.ImportProviderInjuries(provider, incoming);
                 var resolved = _data.ResolvePlayerStatuses(null, reset);
 
@@ -192,6 +195,7 @@ namespace RotoMonster.Api
                     otherPositions,
                     unmatched = unmatched.Count,
                     unmatchedSample = unmatched.Take(25),
+                    ai,
                     imported,
                     resolved
                 });
@@ -206,6 +210,129 @@ namespace RotoMonster.Api
                 Gate.Release();
             }
         }
+
+        private static readonly string[] AiStatusTitles = { "Questionable", "Doubtful", "Out", "Injured", "Out for season", "Suspended" };
+
+        private const string AiStatusPrompt =
+            "You check NFL injury designations. ESPN status: {espnStatus}. Injury: {injury}. Short note: {shortComment}. Full note: {longComment}. " +
+            "Pick exactly one from this list: {options}. Keep the ESPN status unless the notes explicitly state a different official designation. " +
+            "Explicit means words like ruled out, will not play, placed on injured reserve, season-ending, out for the season, suspended. " +
+            "Do not change the status based on practice participation, coach speculation, or words like could, may, expected, too early to tell. " +
+            "Injured Reserve maps to Injured. A player on injured reserve stays Injured unless the notes say season-ending or out for the season. " +
+            "Return JSON only: {\"status\": \"one value from the list\"}";
+
+        private static readonly System.Text.RegularExpressions.Regex AiStatusField =
+            new System.Text.RegularExpressions.Regex(@"\\?""status\\?""\s*:\s*\\?""([^""\\]+)\\?""", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        private async Task<object> ClassifyStatusesAsync(FantasyProvider provider, List<PlayerInjury> incoming, Dictionary<string, string> longComments)
+        {
+            var enabled = string.Equals(_config["InjuryAi:Enabled"], "true", StringComparison.OrdinalIgnoreCase);
+            var apiKey = _config["InjuryAi:ApiKey"];
+            var existing = _data.GetProviderInjuries(provider.Id);
+            int carried = 0, called = 0, changed = 0, failed = 0, skipped = 0;
+            double cost = 0;
+            var changes = new List<string>();
+
+            var types = _data.GetPlayerStatusTypesByTitle(AiStatusTitles);
+            var options = string.Join(", ", AiStatusTitles.Where(t => types.Any(x => x.Title == t)));
+            var max = int.TryParse(_config["InjuryAi:MaxPerRun"], out var m) ? m : 60;
+            var setup = int.TryParse(_config["InjuryAi:ApiSourceSetupId"], out var s) ? s : 3;
+            var baseUrl = (_config["InjuryAi:BaseUrl"] ?? "https://server.rotomonster.com").TrimEnd('/');
+
+            foreach (var inj in incoming)
+            {
+                existing.TryGetValue(inj.ProviderInjuryId ?? "", out var old);
+                if (old != null && old.PlayerStatus == inj.PlayerStatus && old.Comment == inj.Comment
+                    && old.Description == inj.Description && old.UpdateDate == inj.UpdateDate)
+                {
+                    inj.AiPlayerStatusTypeId = old.AiPlayerStatusTypeId;
+                    inj.AiCost = old.AiCost;
+                    carried++;
+                    continue;
+                }
+
+                if (!enabled || string.IsNullOrEmpty(apiKey) || called >= max)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                called++;
+                try
+                {
+                    var url = baseUrl + "/api/AIResponse/GenerateAIResponseByQueryTextValue?apiSourceSetupId=" + setup
+                              + "&queryText=" + Uri.EscapeDataString(AiStatusPrompt);
+                    longComments.TryGetValue(inj.ProviderInjuryId ?? "", out var longComment);
+                    var body = new Dictionary<string, string>
+                    {
+                        ["espnStatus"] = inj.PlayerStatus ?? "",
+                        ["injury"] = inj.Description ?? "",
+                        ["shortComment"] = inj.Comment ?? "",
+                        ["longComment"] = longComment ?? "",
+                        ["options"] = options
+                    };
+                    using (var request = new HttpRequestMessage(HttpMethod.Post, url))
+                    {
+                        request.Headers.Add("X-API-Key", apiKey);
+                        request.Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
+                        using (var response = await AiHttp.SendAsync(request))
+                        {
+                            var text = await response.Content.ReadAsStringAsync();
+                            if (!response.IsSuccessStatusCode)
+                            {
+                                failed++;
+                                continue;
+                            }
+
+                            using (var doc = JsonDocument.Parse(text))
+                            {
+                                var root = doc.RootElement;
+                                if (root.TryGetProperty("cost", out var c) && c.ValueKind == JsonValueKind.Number)
+                                {
+                                    inj.AiCost = c.GetDouble();
+                                    cost += inj.AiCost.Value;
+                                }
+                                var answer = root.TryGetProperty("response", out var r) && r.ValueKind == JsonValueKind.String ? r.GetString() : text;
+                                var match = AiStatusField.Match(answer ?? "");
+                                var picked = match.Success ? types.FirstOrDefault(t => string.Equals(t.Title, match.Groups[1].Value.Trim(), StringComparison.OrdinalIgnoreCase)) : null;
+                                if (picked == null)
+                                {
+                                    failed++;
+                                    continue;
+                                }
+
+                                var espnTitle = inj.PlayerStatus ?? "";
+                                if (espnTitle.IndexOf("Reserve", StringComparison.OrdinalIgnoreCase) >= 0)
+                                {
+                                    var notes = ((inj.Comment ?? "") + " " + (longComment ?? "")).ToLowerInvariant();
+                                    var seasonOver = new[] { "season-ending", "season ending", "out for the season", "rest of the season", "remainder of the season" }.Any(w => notes.Contains(w));
+                                    if (picked.Title != "Out for season" || !seasonOver)
+                                        continue;
+                                }
+
+                                inj.AiPlayerStatusTypeId = picked.Id;
+                                if (!string.Equals(espnTitle, picked.Title, StringComparison.OrdinalIgnoreCase)
+                                    && !(picked.Title == "Injured" && espnTitle.IndexOf("Reserve", StringComparison.OrdinalIgnoreCase) >= 0))
+                                {
+                                    changed++;
+                                    if (changes.Count < 25)
+                                        changes.Add("player " + inj.PlayerId + ": ESPN " + espnTitle + " -> " + picked.Title + " (" + inj.Comment + ")");
+                                }
+                            }
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failed++;
+                    _logger.LogWarning(ex, "Injury AI status failed for {Id}", inj.ProviderInjuryId);
+                }
+            }
+
+            return new { enabled, called, carried, skipped, failed, changed, cost = Math.Round(cost, 6), changes };
+        }
+
+        private static readonly HttpClient AiHttp = new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
 
         private static string EspnPath(Sport sport)
         {

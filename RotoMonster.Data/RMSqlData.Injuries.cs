@@ -121,6 +121,17 @@ namespace RotoMonster.Data
             foreach (var inj in incoming)
             {
                 var type = StatusTypeFor(inj.PlayerStatus, types);
+                inj.ProviderPlayerStatusTypeId = type?.Id;
+                if (inj.AiPlayerStatusTypeId.HasValue)
+                {
+                    var aiId = inj.AiPlayerStatusTypeId.Value;
+                    var aiType = types.Values.FirstOrDefault(t => t != null && t.Id == aiId) ?? db.PlayerStatusTypes.AsNoTracking().FirstOrDefault(t => t.Id == aiId);
+                    if (aiType != null)
+                    {
+                        types["#" + aiId] = aiType;
+                        type = aiType;
+                    }
+                }
                 inj.PlayerStatusTypeId = type?.Id;
                 inj.InjuryStatus = type?.Title;
                 if (type?.UsesDate != true)
@@ -159,6 +170,9 @@ namespace RotoMonster.Data
                         old.EstimatedReturnDate = inj.EstimatedReturnDate;
                         old.UpdateDate = inj.UpdateDate;
                         old.NewsLevel = inj.NewsLevel;
+                        old.ProviderPlayerStatusTypeId = inj.ProviderPlayerStatusTypeId;
+                        old.AiPlayerStatusTypeId = inj.AiPlayerStatusTypeId;
+                        old.AiCost = inj.AiCost;
                         old.DownloadDate = now;
                         result.Updated++;
                     }
