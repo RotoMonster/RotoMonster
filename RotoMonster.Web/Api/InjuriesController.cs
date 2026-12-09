@@ -211,13 +211,14 @@ namespace RotoMonster.Api
             }
         }
 
-        private static readonly string[] AiStatusTitles = { "Questionable", "Doubtful", "Out", "Injured", "Out for season", "Suspended" };
+        private static readonly string[] AiStatusTitles = { "Probable", "Questionable", "Doubtful", "Out", "Injured", "Out for season", "Suspended" };
 
         private const string AiStatusPrompt =
             "You check NFL injury designations. ESPN status: {espnStatus}. Injury: {injury}. Short note: {shortComment}. Full note: {longComment}. " +
-            "Pick exactly one from this list: {options}. Keep the ESPN status unless the notes explicitly state a different official designation. " +
+            "Pick exactly one from this list: {options}. Keep the ESPN status unless the notes explicitly state a different official designation, or ESPN says Questionable and the notes say he is expected to play. " +
             "Explicit means words like ruled out, will not play, placed on injured reserve, season-ending, out for the season, suspended. " +
-            "Do not change the status based on practice participation, coach speculation, or words like could, may, expected, too early to tell. " +
+            "If ESPN says Questionable and the notes say he is expected to play, will play, plans to play, will suit up, or is good to go, pick Probable. " +
+            "Otherwise do not change the status based on practice participation, coach speculation, or words like could, may, too early to tell. " +
             "Injured Reserve maps to Injured. A player on injured reserve stays Injured unless the notes say season-ending or out for the season. " +
             "Return JSON only: {\"status\": \"one value from the list\"}";
 
@@ -243,7 +244,7 @@ namespace RotoMonster.Api
             {
                 existing.TryGetValue(inj.ProviderInjuryId ?? "", out var old);
                 if (old != null && old.PlayerStatus == inj.PlayerStatus && old.Comment == inj.Comment
-                    && old.Description == inj.Description && old.UpdateDate == inj.UpdateDate)
+                    && old.Description == inj.Description && old.UpdateDate == inj.UpdateDate && old.AiCost != null)
                 {
                     inj.AiPlayerStatusTypeId = old.AiPlayerStatusTypeId;
                     inj.AiCost = old.AiCost;
@@ -309,6 +310,9 @@ namespace RotoMonster.Api
                                     if (picked.Title != "Out for season" || !seasonOver)
                                         continue;
                                 }
+
+                                if (picked.Title == "Probable" && !string.Equals(espnTitle, "Questionable", StringComparison.OrdinalIgnoreCase))
+                                    continue;
 
                                 inj.AiPlayerStatusTypeId = picked.Id;
                                 if (!string.Equals(espnTitle, picked.Title, StringComparison.OrdinalIgnoreCase)
