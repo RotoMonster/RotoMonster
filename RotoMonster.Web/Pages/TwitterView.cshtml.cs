@@ -323,7 +323,7 @@ namespace RotoMonster.Pages
                     NewsLevel = s.NewsLevel.HasValue ? (NewsLevel)s.NewsLevel.Value : NewsLevel.Low,
                     TimeSinceCreated = now - s.DateAdded,
                     UserCanEdit = true,
-                    UserCanDelete = !s.PlayerInjuryId.HasValue || (injuryProviders.TryGetValue(s.PlayerInjuryId.Value, out var injuryProviderId) && injuryProviderId == manualProviderId),
+                    UserCanDelete = !s.IsActive || !s.PlayerInjuryId.HasValue || (injuryProviders.TryGetValue(s.PlayerInjuryId.Value, out var injuryProviderId) && injuryProviderId == manualProviderId),
                     IsEditing = State.EditStatusId == s.Id,
                     StatusTypeOptions = options.Item1,
                     StatusTypeTagOptions = options.Item2
@@ -382,9 +382,10 @@ namespace RotoMonster.Pages
             {
                 var injury = await _db.PlayerInjuries.FirstOrDefaultAsync(i => i.Id == s.PlayerInjuryId.Value, ct);
                 var manualId = _data.GetFantasyProvider(RMSqlData.ManualInjuryProviderName)?.Id;
-                if (injury != null && injury.FantasyProviderId != manualId)
-                    return "Statuses from " + (injury.Source ?? "a provider") + " can't be deleted. Post a new status to override it.";
-                if (injury != null)
+                var fromProvider = injury != null && injury.FantasyProviderId != manualId;
+                if (fromProvider && s.IsActive)
+                    return "Active statuses from " + (injury.Source ?? "a provider") + " can't be deleted. Post a new status to override it.";
+                if (injury != null && !fromProvider)
                     _db.PlayerInjuries.Remove(injury);
             }
 
