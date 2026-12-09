@@ -2138,7 +2138,27 @@ namespace RotoMonster.Data
             return draft;
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, object> RosterUpdateLocks = new System.Collections.Concurrent.ConcurrentDictionary<int, object>();
+
         public void UpdateUserLeagueTeams(int userLeagueId,
+            List<UserLeagueTeam> userLeagueTeams,
+            List<UserLeagueMissingPlayer> userLeagueMissingPlayers,
+            List<UserLeagueWaiverPlayer> userLeagueWaiverPlayers)
+        {
+            lock (RosterUpdateLocks.GetOrAdd(userLeagueId, _ => new object()))
+            {
+                try
+                {
+                    UpdateUserLeagueTeamsLocked(userLeagueId, userLeagueTeams, userLeagueMissingPlayers, userLeagueWaiverPlayers);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    db.ChangeTracker.Clear();
+                }
+            }
+        }
+
+        private void UpdateUserLeagueTeamsLocked(int userLeagueId,
             List<UserLeagueTeam> userLeagueTeams,
             List<UserLeagueMissingPlayer> userLeagueMissingPlayers,
             List<UserLeagueWaiverPlayer> userLeagueWaiverPlayers)
@@ -2210,6 +2230,7 @@ namespace RotoMonster.Data
             }
             catch
             {
+                db.ChangeTracker.Clear();
             }
 
             //var userLeague = (db.UserLeagues.Find(userLeagueId));
@@ -2235,7 +2256,7 @@ namespace RotoMonster.Data
             }
             catch
             {
-
+                db.ChangeTracker.Clear();
             }
 
             UpdateUserLeagueUpdatedDate(userLeagueId, DateTime.UtcNow, rostersChanged);
