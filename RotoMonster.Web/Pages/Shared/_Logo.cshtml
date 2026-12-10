@@ -1,8 +1,6 @@
 ﻿@model RotoMonster.Models.Shared.LogoModel
 @{
-    string title = Model.Sport.ToUpper() == "NFL" ? "Football Monster"
-        : Model.Sport.ToUpper() == "NHL" ? "Hockey Monster"
-        : "RotoMonster " + Model.Sport.ToUpper();
+    string title = RotoMonster.Core.SiteBrand.Name(Model.Sport);
 }
 
 @if (Model.Controller.Length > 0)

@@ -59,7 +59,7 @@ namespace RotoMonster.Areas.Identity.Pages.Account
 
                 await _emailSender.SendEmailAsync(
                     Input.Email,
-                    "RotoMonster - Reset Password",
+                    RotoMonster.Core.SiteBrand.Name() + " - Reset Password",
                     $"Please reset your password by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
                 return RedirectToPage("./ForgotPasswordConfirmation");

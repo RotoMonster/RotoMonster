@@ -4,7 +4,7 @@
     Layout = "~/Pages/Shared/_Layout.cshtml";
 
     string sport = idb.Sport.Title;
-    string appTitle = "RotoMonster " + sport.ToUpper();
+    string appTitle = RotoMonster.Core.SiteBrand.Name(sport);
 
     ViewData["LogoColor"] = idb.Sport.LogoColor;
     ViewData["MenuColor"] = idb.Sport.MenuColor;

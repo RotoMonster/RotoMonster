@@ -399,7 +399,7 @@ namespace RotoMonster.Pages
                 {
                     var season = db.GetDefaultSeason();
 
-                    ViewData["pagetitle"] = "RotoMonster " + db.Sport.Title + " - " + SeasonPlayer.Player.ForwardName;
+                    ViewData["pagetitle"] = RotoMonster.Core.SiteBrand.Name(db.Sport.Title) + " - " + SeasonPlayer.Player.ForwardName;
 
                     CategoriesString categoryString = SelectedUserLeague.GetCategoriesString(SeasonPlayer.PlayerType);
                     if (categoryString == null)

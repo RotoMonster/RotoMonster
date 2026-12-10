@@ -35,6 +35,7 @@ namespace RotoMonster
         public void ConfigureServices(IServiceCollection services)
         {
             string sport = Configuration["sport"].ToUpper();
+            RotoMonster.Core.SiteBrand.Sport = sport;
 
             services.AddDbContextPool<RMDBContext>(options =>
             {

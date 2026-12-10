@@ -102,7 +102,7 @@ namespace RotoMonster.Pages.Support
                 Subject = Form.Subject,
                 Description = Form.Description,
                 Category = Form.Category,
-                Site = SiteLabel ?? ("RotoMonster " + sport)
+                Site = SiteLabel ?? RotoMonster.Core.SiteBrand.Name(sport)
             }, CurrentUserId(), sport);
 
             if (!result.Success)
@@ -118,7 +118,7 @@ namespace RotoMonster.Pages.Support
             try
             {
                 await _email.SendEmailAsync(result.Ticket.Email,
-                    "RotoMonster support request #" + result.Ticket.TicketNumber,
+                    RotoMonster.Core.SiteBrand.Name() + " support request #" + result.Ticket.TicketNumber,
                     "<p>We got your request: <b>" + WebUtility.HtmlEncode(result.Ticket.Subject) + "</b></p>" +
                     "<p>You can check its status and reply here:<br><a href=\"" + link + "\">" + link + "</a></p>");
                 emailed = true;

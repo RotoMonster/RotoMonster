@@ -20,7 +20,7 @@
     .WithManualTrigger()
     .AddStep("injpSearch", "Search for a player by name.", TooltipPosition.Bottom)
     .AddStep("injpTeam", "Show injuries for a single team.", TooltipPosition.Bottom)
-    .AddStep("rm-tour-injp-status", "Narrow to players who are out, doubtful or questionable.", TooltipPosition.Bottom)
+    .AddStep("rm-tour-injp-status", "Narrow to players by their current status.", TooltipPosition.Bottom)
     .AddStep("rm-tour-injp-pos", "Narrow to one position.", TooltipPosition.Bottom)
     .AddStep("rm-tour-injp-head", "Click any column header to sort. Return sorts soonest first.", TooltipPosition.Bottom)
     .Render())
@@ -45,9 +45,12 @@
         <div class="rm-filter-section modern-filter-row" data-title="Status">
             <div class="rm-injp-chips" id="rm-tour-injp-status" data-filter="group">
                 <button type="button" class="rm-injp-chip rm-injp-chip--on" data-value="">All</button>
-                <button type="button" class="rm-injp-chip" data-value="out" style="--cc:#e8590c">Out / IR</button>
+                <button type="button" class="rm-injp-chip" data-value="out" style="--cc:#e8590c">Out</button>
+                <button type="button" class="rm-injp-chip" data-value="injured" style="--cc:#dc2626">Injured</button>
+                <button type="button" class="rm-injp-chip" data-value="season" style="--cc:#6b7280">Out for season</button>
                 <button type="button" class="rm-injp-chip" data-value="doubtful" style="--cc:#f59e0b">Doubtful</button>
                 <button type="button" class="rm-injp-chip" data-value="questionable" style="--cc:#0ea5e9">Questionable</button>
+                <button type="button" class="rm-injp-chip" data-value="probable" style="--cc:#22c55e">Probable</button>
             </div>
         </div>
         <div class="rm-filter-section modern-filter-row" data-title="Positions">
@@ -100,8 +103,9 @@
             <tbody>
                 @foreach (var row in Model.Rows)
                 {
+                    var retDate = row.Group == "season" ? null : row.PlayerStatus.EstimatedReturnDate;
                     <tr data-name="@row.Name.ToLowerInvariant()" data-team="@((row.TeamCode ?? "").ToLowerInvariant())" data-group="@row.Group" data-pos=" @row.PositionCodes "
-                        data-age="@row.MinutesAgo.ToString("0")" data-own="@(row.Own.HasValue ? row.Own.Value.ToString("0.0") : "-1")" data-start="@(row.Start.HasValue ? row.Start.Value.ToString("0.0") : "-1")" data-mine="@row.Mine" data-ret="@(row.PlayerStatus.EstimatedReturnDate.HasValue ? row.PlayerStatus.EstimatedReturnDate.Value.ToString("yyyyMMdd") : "99999999")" data-retdays="@(row.PlayerStatus.EstimatedReturnDate.HasValue ? (row.PlayerStatus.EstimatedReturnDate.Value.Date - DateTime.Today).Days.ToString() : "")">
+                        data-age="@row.MinutesAgo.ToString("0")" data-own="@(row.Own.HasValue ? row.Own.Value.ToString("0.0") : "-1")" data-start="@(row.Start.HasValue ? row.Start.Value.ToString("0.0") : "-1")" data-mine="@row.Mine" data-ret="@(retDate.HasValue ? retDate.Value.ToString("yyyyMMdd") : "99999999")" data-retdays="@(retDate.HasValue ? (retDate.Value.Date - DateTime.Today).Days.ToString() : "")">
                         <td class="own-cell text-white rm-injp-own-col"><partial name="_DisplayPlayerOwn" model="row.DisplayPlayer" /></td>
                         <td>
                             <div class="rm-injp-player">
@@ -114,15 +118,15 @@
                                 var stTip = ViewContext.HttpContext.NextTooltipId();
                                 string stTitle = string.IsNullOrWhiteSpace(stType.Title) ? (stType.TextFormat ?? "").Replace("{t}", "").Trim() : stType.Title.Trim();
                                 string stText = string.IsNullOrWhiteSpace(row.PlayerStatus.Comment) ? stTitle : row.PlayerStatus.Comment.Trim();
-                                if (row.PlayerStatus.EstimatedReturnDate != null)
-                                    stText += " - est. return " + row.PlayerStatus.EstimatedReturnDate.Value.ToString("M/d");
+                                if (retDate != null)
+                                    stText += " - est. return " + retDate.Value.ToString("M/d");
                             }
                             <span class="bm-tooltip-wrap"><span class="badge rm-injp-status bm-tooltip-trigger bm-tooltip-trigger--hover" data-bm-tooltip="@stTip" style="@colorLib.GetPlayerStatusTypeStyle(stType)">@stTitle</span><div class="bm-tooltip-content" id="@stTip" role="tooltip">@stText</div></span>
                         </td>
                         <td class="rm-injp-injury rm-injp-hide-sm">@row.Injury</td>
                         @if (anyReturn)
                         {
-                            var ret = row.PlayerStatus.EstimatedReturnDate;
+                            var ret = retDate;
                             <td class="rm-injp-ret @(ret.HasValue ? "" : "rm-injp-ret--none")">@(ret.HasValue ? ret.Value.ToString("MMM d") : "\u2014")</td>
                         }
                         <td class="rm-injp-age @(row.MinutesAgo < 720 ? "rm-injp-age--new" : "")"><partial name="_Timespan" model="row.PlayerStatus.TimeSince" /> ago</td>

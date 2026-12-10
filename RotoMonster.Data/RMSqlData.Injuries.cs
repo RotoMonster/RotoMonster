@@ -354,10 +354,10 @@ namespace RotoMonster.Data
                     s.DateDeactivated = now;
                     result.StatusesDeactivated++;
 
+                    var sameNote = s.Comment == inj.Comment && s.Subject == inj.Description && s.DateAdded == injDate;
                     if (match == null
                         && fromInjuries.Contains(s)
-                        && s.PlayerStatusTypeId == typeId
-                        && Math.Abs((injDate - s.DateAdded).TotalMinutes) <= 2)
+                        && (sameNote || (s.PlayerStatusTypeId == typeId && Math.Abs((injDate - s.DateAdded).TotalMinutes) <= 2)))
                     {
                         s.DateDeleted = now;
                         result.DuplicatesDeleted++;

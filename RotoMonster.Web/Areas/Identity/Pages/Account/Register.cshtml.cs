@@ -89,7 +89,7 @@ namespace RotoMonster.Areas.Identity.Pages.Account
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
-                var userInvitation = (from u in _sharedDb.GetUserInvitations() where u.InvitationID == Input.InvitationID select u).FirstOrDefault();
+                var userInvitation = (from u in _sharedDb.GetUserInvitations() where u.InvitationID == (Input.InvitationID ?? "").Trim() select u).FirstOrDefault();
                 if (userInvitation == null)
                 {
                     ModelState.AddModelError(string.Empty, "You must have an invitation ID to create an account while we're in beta.");
@@ -125,7 +125,7 @@ namespace RotoMonster.Areas.Identity.Pages.Account
                         values: new { area = "Identity", userId = user.Id, code = code },
                         protocol: Request.Scheme);
 
-                    await _emailSender.SendEmailAsync(Input.Email, "RotoMonster - Confirm your email",
+                    await _emailSender.SendEmailAsync(Input.Email, RotoMonster.Core.SiteBrand.Name() + " - Confirm your email",
                         $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
                     if (_userManager.Options.SignIn.RequireConfirmedAccount)

@@ -15,16 +15,14 @@
     <div class="rm-nf-main">
         <div class="rm-nf-who rm-injp-player">
             <partial name="_PlayerLinkExtra" model="new RotoMonster.Models.Shared.PlayerLinkModel() {DisplayPlayer=Model.DisplayPlayer}" />
+            @if (Model.Return != null)
+            {
+                <span class="rm-nf-back">Back @Model.Return</span>
+            }
         </div>
-        @if (!string.IsNullOrEmpty(Model.Details) || Model.Return != null)
+        @if (!string.IsNullOrEmpty(Model.Details))
         {
-            <div class="rm-nf-details">
-                @Model.Details
-                @if (Model.Return != null)
-                {
-                    <span class="rm-nf-return">Return @Model.Return</span>
-                }
-            </div>
+            <div class="rm-nf-details">@Model.Details</div>
         }
     </div>
     <div class="rm-nf-change">@Model.Change</div>

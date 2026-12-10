@@ -53,7 +53,7 @@ namespace RotoMonster.Pages
             //      ("Front Page: " + userManager.GetUserName(contextAccessor.HttpContext.User));
 
             ViewData["sport"] = db.Sport.Title;
-            ViewData["pagetitle"] = "RotoMonster" + db.Sport.Title + " - Automated Fantasy " + db.Sport.SportType + " Rankings and Tools";
+            ViewData["pagetitle"] = RotoMonster.Core.SiteBrand.Name(db.Sport.Title) + " - Automated Fantasy " + db.Sport.SportType + " Rankings and Tools";
             ViewData["tag"] = "Automated Fantasy " + db.Sport.SportType + " Rankings and Tools";
             ViewData["metadescription"] = "Automated Fantasy " + db.Sport.SportType + " rankings and tools (Yahoo!, ESPN, FanTrax).";
 

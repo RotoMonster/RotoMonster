@@ -93,7 +93,7 @@ namespace RotoMonster.Pages
 
             if (pageTitle.Length > 0)
             {
-                ViewData["pagetitle"] = pageTitle + " - RotoMonster" + db.Sport.Title;
+                ViewData["pagetitle"] = pageTitle + " - " + RotoMonster.Core.SiteBrand.Name(db.Sport.Title);
 
                 // The bare name, for the header block. "pagetitle" above is the
                 // browser tab text and is too long to use as a heading.

@@ -45,6 +45,86 @@
             .Render())
     </div>
 
+    @{
+        var statusName = RotoMonster.Core.SiteBrand.Name();
+        var statusHelpers = (ViewData["Helpers"] as List<RotoMonster.Core.Helper>) ?? new List<RotoMonster.Core.Helper>();
+        string[] statusNotYet = { "Projections" };
+    }
+    <details class="card rm-test-banner mb-3" id="rmFrontStatus">
+        <summary class="rm-test-summary">
+            <span class="rm-test-title">@statusName is in testing</span>
+            <span class="rm-test-hint rm-test-hint--open">See what's ready</span>
+            <span class="rm-test-hint rm-test-hint--close">Hide</span>
+            <span class="rm-test-chev" aria-hidden="true"></span>
+        </summary>
+        <div class="rm-test-body">
+            <div class="rm-test-label">What you can do</div>
+            @{
+                var rankingViews = statusHelpers.Where(h => (h.Url ?? "").IndexOf("PlayerRankings", StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                var features = new[]
+                {
+                    new { Title = "Injuries", Desc = "Current injuries with ownership %.", Href = Url.Page("/Injuries") },
+                    new { Title = "News", Desc = "Player news and updates.", Href = Url.Page("/News") },
+                    new { Title = "Box scores", Desc = "Any day's games and stats.", Href = Url.Page("/Scores") },
+                    new { Title = "Depth charts", Desc = "Every team's depth chart.", Href = Url.Page("/DepthCharts") },
+                    new { Title = "Lineups", Desc = "Starting lineups for each game.", Href = Url.Page("/Lineups") },
+                    new { Title = "Schedule grid", Desc = "Each team's upcoming matchups.", Href = Url.Page("/ScheduleGrid") },
+                    new { Title = "Your leagues", Desc = "Import your Yahoo, ESPN, Fantrax and other leagues.", Href = Url.Page("/UserLeagues/Index") },
+                    new { Title = "Player pages", Desc = "Search any player at the top of the page for stats and news.", Href = (string)null }
+                };
+            }
+            <div class="rm-test-grid">
+                <div class="rm-test-tool rm-test-tool--wide">
+                    <a class="rm-test-tool-title" href="@Url.Page("/PlayerRankings")">Player rankings</a>
+                    <span class="rm-test-tool-desc">Players ranked by the value they've produced this season.</span>
+                    @if (rankingViews.Count > 0)
+                    {
+                        <div class="rm-test-views">
+                            @foreach (var h in rankingViews)
+                            {
+                                <a class="rm-test-view" href="@Html.Raw(RotoMonster.Pages.HelperLinks.Href(Url, h, null, (ViewData["sport"] ?? "").ToString()))">@Html.Raw(h.GetDisplayText(h.Title, null))</a>
+                            }
+                        </div>
+                    }
+                </div>
+                @foreach (var f in features)
+                {
+                    if (f.Href != null)
+                    {
+                        <a class="rm-test-tool" href="@f.Href">
+                            <span class="rm-test-tool-title">@f.Title</span>
+                            <span class="rm-test-tool-desc">@f.Desc</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="rm-test-tool">
+                            <span class="rm-test-tool-title">@f.Title</span>
+                            <span class="rm-test-tool-desc">@f.Desc</span>
+                        </div>
+                    }
+                }
+            </div>
+            <div class="rm-test-label">Not available yet</div>
+            <div class="rm-test-chips">
+                @foreach (var n in statusNotYet)
+                {
+                    <span class="rm-test-chip">@n</span>
+                }
+            </div>
+        </div>
+    </details>
+    <script>
+        (function () {
+            var d = document.getElementById("rmFrontStatus");
+            if (!d) return;
+            try { if (localStorage.getItem("rm-test-open") === "1") d.open = true; } catch (e) { }
+            d.addEventListener("toggle", function () {
+                try { localStorage.setItem("rm-test-open", d.open ? "1" : "0"); } catch (e) { }
+            });
+        })();
+    </script>
+
     <div class="row rm-front-row">
         <div class="col-auto p-2 rm-front-side">
 

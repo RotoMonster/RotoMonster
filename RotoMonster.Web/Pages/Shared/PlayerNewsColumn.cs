@@ -66,10 +66,13 @@ namespace RotoMonster.Pages
         public static string Group(RotoMonster.Core.PlayerStatus ps)
         {
             if (ps == null || ps.PlayerStatusType == null) return "other";
-            var badge = (ps.PlayerStatusType.TextFormat ?? "").Replace("{t}", "").Trim().ToUpperInvariant();
-            if (ps.IsOut || badge == "OUT" || badge.StartsWith("IR")) return "out";
-            if (badge.StartsWith("D")) return "doubtful";
-            if (badge.StartsWith("Q")) return "questionable";
+            var title = (ps.PlayerStatusType.Title ?? "").Trim().ToLowerInvariant();
+            if (title == "out" || title == "inactive") return "out";
+            if (title == "injured") return "injured";
+            if (title == "out for season") return "season";
+            if (title == "doubtful") return "doubtful";
+            if (title == "questionable") return "questionable";
+            if (title == "probable") return "probable";
             return "other";
         }
 

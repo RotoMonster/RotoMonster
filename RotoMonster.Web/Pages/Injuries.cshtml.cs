@@ -75,10 +75,13 @@ namespace RotoMonster.Pages
                 dp.SeasonPlayer = sp;
                 dp.Positions = positionsByPlayer.TryGetValue(ps.PlayerId, out var pl) ? pl : new List<Position>();
 
-                string badge = (ps.PlayerStatusType.TextFormat ?? "").Replace("{t}", "").Trim().ToUpperInvariant();
-                string group = ps.IsOut || badge == "OUT" || badge.StartsWith("IR") ? "out"
-                    : badge.StartsWith("D") ? "doubtful"
-                    : badge.StartsWith("Q") ? "questionable"
+                string statusTitle = (ps.PlayerStatusType.Title ?? "").Trim().ToLowerInvariant();
+                string group = statusTitle == "out" || statusTitle == "inactive" ? "out"
+                    : statusTitle == "injured" ? "injured"
+                    : statusTitle == "out for season" ? "season"
+                    : statusTitle == "doubtful" ? "doubtful"
+                    : statusTitle == "questionable" ? "questionable"
+                    : statusTitle == "probable" ? "probable"
                     : "other";
 
                 ownership.TryGetValue(ps.PlayerId, out var op);

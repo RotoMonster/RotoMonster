@@ -181,7 +181,7 @@ namespace RotoMonster.Pages
                         Id = "invitation",
                         Title = "Creating an account",
                         SearchTerms = new List<string> { "register", "sign up", "invitation", "beta" },
-                        BodyHtml = "<p>While we are in beta you need an Invitation ID to create an account. Basketball Monster members can find theirs on Basketball Monster under Settings &gt; User Settings.</p>"
+                        BodyHtml = "<p>While we are in testing you need an Invitation ID to create an account. If you have received one, enter it with your information on the Register page.</p>"
                     },
                     new HelpTopic
                     {
@@ -205,11 +205,7 @@ namespace RotoMonster.Pages
 
         private string HelperUrl(Helper h, string sport)
         {
-            var url = h.GetPlayerTypeUrl(h.Url, null) ?? "";
-            var prefix = "/" + (sport ?? "").Trim().ToLower();
-            if (!Request.PathBase.HasValue && Request.Host.Host == "localhost" && url.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
-                url = Url.Content("~" + url.Substring(prefix.Length));
-            return url;
+            return HelperLinks.Href(Url, h, null, sport);
         }
     }
 }

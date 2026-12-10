@@ -737,6 +737,7 @@ namespace RotoMonster.Data
             if (updateUserInvitation != null)
             {
                 updateUserInvitation.DateUsed = DateTime.UtcNow;
+                updateUserInvitation.UserIdCreated = userInvitation.UserIdCreated;
                 db.SaveChanges();
             }
 

@@ -146,7 +146,7 @@ namespace RotoMonster.Pages
                     StatusFg = TextOn(bg),
                     Group = PlayerNewsCards.Group(ps),
                     Details = details,
-                    Return = ps.EstimatedReturnDate.HasValue ? ps.EstimatedReturnDate.Value.ToString("MMM d", CultureInfo.InvariantCulture) : null,
+                    Return = ps.EstimatedReturnDate.HasValue && PlayerNewsCards.Group(ps) != "season" ? ps.EstimatedReturnDate.Value.ToString("MMM d", CultureInfo.InvariantCulture) : null,
                     Change = change,
                     Time = local.ToString("h:mm tt", CultureInfo.InvariantCulture),
                     LocalDate = local.Date,

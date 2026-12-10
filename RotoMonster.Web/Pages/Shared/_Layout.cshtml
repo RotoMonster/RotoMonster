@@ -102,10 +102,7 @@
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                     @foreach (Helper helper in (List<Helper>)ViewData["Helpers"])
                                     {
-                                        string helperUrl = helper.GetPlayerTypeUrl(helper.Url, null) ?? "";
-                                        string helperSport = "/" + (ViewData["sport"] ?? "").ToString().Trim().ToLower();
-                                        if (!Context.Request.PathBase.HasValue && Context.Request.Host.Host == "localhost" && helperUrl.StartsWith(helperSport + "/", StringComparison.OrdinalIgnoreCase))
-                                            helperUrl = Url.Content("~" + helperUrl.Substring(helperSport.Length));
+                                        string helperUrl = RotoMonster.Pages.HelperLinks.Href(Url, helper, null, (ViewData["sport"] ?? "").ToString());
                                         <a href="@Html.Raw(helperUrl)" class="dropdown-item text-dark rm-helper-item">
                                             <span class="rm-helper-item-title">@Html.Raw(helper.GetDisplayText(helper.Title,null))</span>
                                             @if (!string.IsNullOrWhiteSpace(helper.Description))
@@ -132,7 +129,7 @@
                         </li>
 
                         @* Ken: the other sports can be here too, smaller and optional for now. *@
-                        @for (int i = 0; i < codes.Count(); i++)
+                        @for (int i = 0; Configuration["ShowSportLinks"] == "true" && i < codes.Count(); i++)
                         {
                             string code = codes[i];
                             IconType icon = icons[i];
@@ -209,8 +206,8 @@
                        the sport colour with the tagline - so it suits the site
                        name and not a page name. *@
                     <div class="page-header mb-0 flex-shrink-0">
-                        <h1>RotoMonster</h1>
-                        <div class="subtitle">Fantasy @sportName Projections and Tools</div>
+                        <h1>@RotoMonster.Core.SiteBrand.Name(sport)</h1>
+                        <div class="subtitle">Fantasy @sportName Rankings and Tools</div>
                     </div>
                 }
                 else

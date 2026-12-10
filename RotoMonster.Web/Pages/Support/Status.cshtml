@@ -45,7 +45,7 @@
         {
             <div class="card mb-2 @(m.FromCustomer ? "" : "border-success")">
                 <div class="card-header d-flex justify-content-between small">
-                    <span class="fw-bold">@(m.FromCustomer ? "You" : "RotoMonster Support")</span>
+                    <span class="fw-bold">@(m.FromCustomer ? "You" : RotoMonster.Core.SiteBrand.Name() + " Support")</span>
                     <span class="text-muted">@m.CreatedTime.ToLocalTime().ToString("MMM d, h:mm tt")</span>
                 </div>
                 <div class="card-body rm-support-message">
