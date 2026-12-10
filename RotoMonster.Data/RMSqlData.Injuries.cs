@@ -21,6 +21,7 @@ namespace RotoMonster.Data
         public int StatusesAdded { get; set; }
         public int StatusesDeactivated { get; set; }
         public int OlderStatusesKept { get; set; }
+        public int DuplicatesDeleted { get; set; }
     }
 
     public partial interface IRMData
@@ -352,6 +353,15 @@ namespace RotoMonster.Data
                     s.IsActive = false;
                     s.DateDeactivated = now;
                     result.StatusesDeactivated++;
+
+                    if (match == null
+                        && fromInjuries.Contains(s)
+                        && s.PlayerStatusTypeId == typeId
+                        && Math.Abs((injDate - s.DateAdded).TotalMinutes) <= 2)
+                    {
+                        s.DateDeleted = now;
+                        result.DuplicatesDeleted++;
+                    }
                 }
 
                 if (match == null)
