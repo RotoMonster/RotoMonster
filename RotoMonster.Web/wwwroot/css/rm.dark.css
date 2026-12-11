@@ -787,7 +787,7 @@ td.tdleft {
 .rm-nb-short { display: none; }
 @media (max-width: 991px) {
     .rm-nb-full { display: none; }
-    .rm-nb-short { display: inline; }
+    .rm-nb-short { display: inline !important; }
 }
 @media (max-width: 768px) {
     .modern-filter-row > select, .modern-filter-row .rm-modern-select { flex: 0 0 auto !important; width: 100%; max-width: none; }

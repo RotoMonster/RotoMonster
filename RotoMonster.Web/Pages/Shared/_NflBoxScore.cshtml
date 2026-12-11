@@ -165,7 +165,7 @@
                 var pos = l.Dp.Positions != null && l.Dp.Positions.Count > 0 ? l.Dp.Positions[0].Abbreviation : "";
                 <div class="rm-nb-lead">
                     <div class="rm-nb-lead-top"><span class="rm-nb-teamtag" style="--tc:@TeamColor(l.Team)">@l.Team.Code</span><span class="rm-nb-pos" style="color:var(--pos-@(pos.Trim().ToLower()))">@pos</span></div>
-                    <a class="rm-nb-name" asp-page="/Players" asp-route-playerId="@l.Dp.SeasonPlayer.Player.Id" asp-route-l="@(l.Ptm.SelectedUserLeague != null ? l.Ptm.SelectedUserLeague.Id : 0)"><span class="rm-nb-full">@l.Dp.SeasonPlayer.Player.FirstName @l.Dp.SeasonPlayer.Player.LastName</span><span class="rm-nb-short">@((string.IsNullOrEmpty(l.Dp.SeasonPlayer.Player.FirstName) ? "" : l.Dp.SeasonPlayer.Player.FirstName.Substring(0, 1) + ". ") + l.Dp.SeasonPlayer.Player.LastName)</span></a>
+                    <a class="rm-nb-name" asp-page="/Players" asp-route-playerId="@l.Dp.SeasonPlayer.Player.Id" asp-route-l="@(l.Ptm.SelectedUserLeague != null ? l.Ptm.SelectedUserLeague.Id : 0)"><span class="rm-nb-full">@l.Dp.SeasonPlayer.Player.FirstName @l.Dp.SeasonPlayer.Player.LastName</span><span class="rm-nb-short" hidden>@((string.IsNullOrEmpty(l.Dp.SeasonPlayer.Player.FirstName) ? "" : l.Dp.SeasonPlayer.Player.FirstName.Substring(0, 1) + ". ") + l.Dp.SeasonPlayer.Player.LastName)</span></a>
                     <div class="rm-nb-lead-bottom">
                         <span class="rm-nb-pts rm-nb-ptv" style="@(string.IsNullOrEmpty(l.Dp.ValuePlayer.LeagueValueColor) ? "" : RotoMonster.Pages.RmColor.Vars("vc", l.Dp.ValuePlayer.LeagueValueColor))">@l.Dp.ValuePlayer.LeagueValue.ToString("0.00").Replace("-0.00", "0.00")</span>
                         @if (l.Dp.OwnershipPlayer != null)
@@ -205,7 +205,7 @@
                             <div class="rm-nb-tr" style="grid-template-columns:@gridCols;--nb-n:@s.Heads.Count">
                                 <span class="rm-nb-player">
                                     <span class="rm-nb-ownslot own-cell"><partial name="_DisplayPlayerOwn" model="r.Dp" /></span>
-                                    <a class="rm-nb-name" asp-page="/Players" asp-route-playerId="@r.Dp.SeasonPlayer.Player.Id" asp-route-l="@(r.Ptm.SelectedUserLeague != null ? r.Ptm.SelectedUserLeague.Id : 0)"><span class="rm-nb-full">@r.Dp.SeasonPlayer.Player.FirstName @r.Dp.SeasonPlayer.Player.LastName</span><span class="rm-nb-short">@((string.IsNullOrEmpty(r.Dp.SeasonPlayer.Player.FirstName) ? "" : r.Dp.SeasonPlayer.Player.FirstName.Substring(0, 1) + ". ") + r.Dp.SeasonPlayer.Player.LastName)</span></a>
+                                    <a class="rm-nb-name" asp-page="/Players" asp-route-playerId="@r.Dp.SeasonPlayer.Player.Id" asp-route-l="@(r.Ptm.SelectedUserLeague != null ? r.Ptm.SelectedUserLeague.Id : 0)"><span class="rm-nb-full">@r.Dp.SeasonPlayer.Player.FirstName @r.Dp.SeasonPlayer.Player.LastName</span><span class="rm-nb-short" hidden>@((string.IsNullOrEmpty(r.Dp.SeasonPlayer.Player.FirstName) ? "" : r.Dp.SeasonPlayer.Player.FirstName.Substring(0, 1) + ". ") + r.Dp.SeasonPlayer.Player.LastName)</span></a>
                                     @{ var rpos = r.Dp.Positions != null && r.Dp.Positions.Count > 0 ? r.Dp.Positions[0].Abbreviation.Trim() : ""; }
                                     <span class="rm-nb-pos" style="color:var(--pos-@(rpos.ToLower()))">@rpos</span>
                                     @if (r.Dp.PlayerStatus != null)
