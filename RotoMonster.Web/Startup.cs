@@ -167,7 +167,7 @@ namespace RotoMonster
             var uiAccessor = services.GetService<IHttpContextAccessor>();
             RotoMonsterUIUrls.PlayerUrl = id => (uiAccessor?.HttpContext?.Request.PathBase.Value ?? rootPath).TrimEnd('/') + "/Players?playerId=" + id;
 
-            if (true || env.IsDevelopment())
+            if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
             }
@@ -177,6 +177,40 @@ namespace RotoMonster
                 // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
+
+            app.Use(async (context, next) =>
+            {
+                try
+                {
+                    if (env.IsDevelopment() && context.Request.Path.Equals("/error-test", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Test error from /error-test");
+                    await next();
+                }
+                catch (Exception ex)
+                {
+                    try
+                    {
+                        using var scope = context.RequestServices.CreateScope();
+                        var tasks = scope.ServiceProvider.GetRequiredService<AdminTaskService>();
+                        var path = context.Request.Path.Value ?? "";
+                        var frame = (ex.StackTrace ?? "").Split('\n').Select(l => l.Trim()).FirstOrDefault(l => l.Contains("RotoMonster")) ?? "";
+                        var text = "Site error on " + path + ": " + ex.GetType().Name + ": " + ex.Message + (frame.Length > 0 ? " | " + frame : "");
+                        var key = "site-error|" + path + "|" + ex.GetType().Name + "|" + ex.Message;
+                        var url = (context.Request.PathBase.Value ?? "") + path + context.Request.QueryString.Value;
+                        tasks.Add(new AdminTask
+                        {
+                            Text = text.Length > 1000 ? text.Substring(0, 1000) : text,
+                            Source = "SiteError",
+                            IsAdminOnly = true,
+                            DedupeKey = key.Length > 200 ? key.Substring(0, 200) : key,
+                            Url = url.Length > 500 ? url.Substring(0, 500) : url,
+                            UrlText = "Open page"
+                        });
+                    }
+                    catch { }
+                    throw;
+                }
+            });
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();

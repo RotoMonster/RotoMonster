@@ -5990,3 +5990,4 @@ a.rm-test-tool:hover .rm-test-tool-title, a.rm-test-tool-title:hover { text-deco
 .rm-nf-back { align-self: center; display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.15); color: #15803d; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
 .rm-nf-row { transition: border-color 0.15s, box-shadow 0.15s; }
 .rm-nf-row:hover { border-color: rgba(var(--brand-primary-rgb), 0.7); box-shadow: 0 0 0 1px rgba(var(--brand-primary-rgb), 0.35); }
+.rm-at-table .rm-at-text, .rm-at-table .rm-at-result { overflow-wrap: anywhere; word-break: break-word; }

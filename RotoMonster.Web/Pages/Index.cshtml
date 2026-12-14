@@ -48,9 +48,9 @@
     @{
         var statusName = RotoMonster.Core.SiteBrand.Name();
         var statusHelpers = (ViewData["Helpers"] as List<RotoMonster.Core.Helper>) ?? new List<RotoMonster.Core.Helper>();
-        string[] statusNotYet = { "Projections" };
+        string[] statusNotYet = { "Projections - no daily or full-season projections until next season", "Football Monster News - currently displaying 3rd party news" };
     }
-    <details class="card rm-test-banner mb-3" id="rmFrontStatus">
+    <details class="card rm-test-banner mb-3" id="rmFrontStatus" open>
         <summary class="rm-test-summary">
             <span class="rm-test-title">@statusName is in testing</span>
             <span class="rm-test-hint rm-test-hint--open">See what's ready</span>
@@ -118,7 +118,7 @@
         (function () {
             var d = document.getElementById("rmFrontStatus");
             if (!d) return;
-            try { if (localStorage.getItem("rm-test-open") === "1") d.open = true; } catch (e) { }
+            try { if (localStorage.getItem("rm-test-open") === "0") d.open = false; } catch (e) { }
             d.addEventListener("toggle", function () {
                 try { localStorage.setItem("rm-test-open", d.open ? "1" : "0"); } catch (e) { }
             });
