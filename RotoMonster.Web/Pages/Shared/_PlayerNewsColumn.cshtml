@@ -50,7 +50,9 @@
             card.AgeShadeSeconds = (int)(Model.AgeWindowMinutes * 60);
             string grp;
             Model.Groups.TryGetValue(card.NewsId, out grp);
-            <div class="rm-tv-age rm-nc-age" data-group="@(grp ?? "")" data-mine="@(card.IsMyPlayer ? "1" : "0")">
+            double own;
+            var hasOwn = Model.Own.TryGetValue(card.NewsId, out own);
+            <div class="rm-tv-age rm-nc-age" data-group="@(grp ?? "")" data-mine="@(card.IsMyPlayer ? "1" : "0")" data-own="@(hasOwn ? own.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) : "")">
                 @Html.Raw(new NewsCard(card).RenderTest())
             </div>
         }

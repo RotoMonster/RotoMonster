@@ -120,9 +120,12 @@ namespace RotoMonster.Pages
             var dark = Request.Cookies["monster-theme"] == "dark";
             News.Strip = true;
             News.SeeAllUrl = Url.Content("~/News");
-            News.Cards = Rows.OrderBy(r => r.MinutesAgo).Take(40)
-                .Select(r => PlayerNewsCards.WithLeagues(PlayerNewsCards.FromStatus(r.PlayerStatus, r.DisplayPlayer, db.Sport, r.Own, r.Mine > 0, dark), leagueOwn, r.PlayerStatus.PlayerId))
-                .ToList();
+            foreach (var r in Rows.OrderBy(r => r.MinutesAgo).Take(40))
+            {
+                var card = PlayerNewsCards.WithLeagues(PlayerNewsCards.FromStatus(r.PlayerStatus, r.DisplayPlayer, db.Sport, r.Own, r.Mine > 0, dark), leagueOwn, r.PlayerStatus.PlayerId);
+                News.Cards.Add(card);
+                News.Own[card.NewsId] = r.Own ?? -1;
+            }
         }
 
         private static string CleanInjury(string subject, string comment, string typeTitle)

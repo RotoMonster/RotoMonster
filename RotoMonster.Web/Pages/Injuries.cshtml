@@ -167,6 +167,9 @@
     var team = document.getElementById('injpTeam');
     var mine = document.getElementById('injpMine');
     var zero = document.getElementById('injpZero');
+    var zeroKey = 'rm-injp-zero';
+    var newsCards = Array.prototype.slice.call(document.querySelectorAll('.rm-injp-newsstrip .rm-nc-age'));
+    try { if (zero && localStorage.getItem(zeroKey) === '1') zero.checked = true; } catch (e) { }
     var count = document.getElementById('injpCount');
     var none = document.getElementById('injpNone');
     var filters = { group: '', pos: '' };
@@ -185,6 +188,8 @@
             r.hidden = !ok;
             if (ok) shown++;
         });
+        var hideZero = zero && zero.checked;
+        newsCards.forEach(function (c) { c.style.display = hideZero && !(parseFloat(c.dataset.own) > 0) ? 'none' : ''; });
         count.textContent = shown;
         none.hidden = shown > 0;
     }
@@ -222,7 +227,10 @@
     search.addEventListener('input', apply);
     team.addEventListener('change', apply);
     if (mine) mine.addEventListener('change', apply);
-    if (zero) zero.addEventListener('change', apply);
+    if (zero) zero.addEventListener('change', function () {
+        try { localStorage.setItem(zeroKey, zero.checked ? '1' : '0'); } catch (e) { }
+        apply();
+    });
     apply();
 })();
 </script>

@@ -17,6 +17,7 @@ namespace RotoMonster.Pages
         public bool Compact { get; set; }
         public string SeeAllUrl { get; set; }
         public Dictionary<int, string> Groups { get; set; } = new Dictionary<int, string>();
+        public Dictionary<int, double> Own { get; set; } = new Dictionary<int, double>();
         public List<NewsCardInput> Cards { get; set; } = new List<NewsCardInput>();
     }
 
