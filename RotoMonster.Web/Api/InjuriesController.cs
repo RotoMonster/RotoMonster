@@ -211,6 +211,257 @@ namespace RotoMonster.Api
             }
         }
 
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, List<GameDayInactive>> GameDayInactives = new System.Collections.Concurrent.ConcurrentDictionary<int, List<GameDayInactive>>();
+
+        private const string GameDayPrompt =
+            "Search the web for the official NFL game-day inactives list for the {away} at {home} game (kickoff {kickoff} ET). " +
+            "Teams announce inactives about 90 minutes before kickoff. List every inactive player for both teams. " +
+            "Return JSON only: {\"published\": true or false, \"inactives\": [{\"name\": \"\", \"team\": \"\", \"position\": \"\"}], \"source\": \"\"}. " +
+            "If the inactives have not been announced yet, return published false and an empty list. Do not guess.";
+
+        private class GameDayInactive
+        {
+            public string Name { get; set; }
+            public string Team { get; set; }
+        }
+
+        private class GameDayLookup
+        {
+            public int GameId { get; set; }
+            public bool Published { get; set; }
+            public List<GameDayInactive> Inactives { get; set; } = new List<GameDayInactive>();
+            public double? Cost { get; set; }
+            public string Error { get; set; }
+        }
+
+        [HttpPost("gameday")]
+        public async Task<IActionResult> GameDay([FromQuery] int windowMinutes = 95)
+        {
+            if (!IsAuthorized()) return Unauthorized();
+            if (_data.Sport == null || !_data.Sport.IsNFL) return BadRequest(new { error = "game day statuses are NFL only" });
+            if (!await Gate.WaitAsync(0)) return Ok(new { skipped = "already running" });
+
+            try
+            {
+                var now = DateTime.UtcNow;
+                var season = _data.GetDefaultSeason();
+                var games = season == null ? new List<Game>() : _data.GetGames(season)
+                    .Where(g => !g.IsFinished && g.GameTime > now.AddMinutes(-15) && g.GameTime <= now.AddMinutes(windowMinutes))
+                    .ToList();
+
+                var minutesBefore = int.TryParse(_config["GameDayAi:MinutesBefore"], out var mb) ? mb : 85;
+                var due = games.Where(g => !GameDayInactives.ContainsKey(g.Id) && (g.GameTime - now).TotalMinutes <= minutesBefore).ToList();
+                var lookups = (await Task.WhenAll(due.Select(GetGameDayInactivesAsync))).ToList();
+                foreach (var l in lookups.Where(x => x.Published))
+                    GameDayInactives[l.GameId] = l.Inactives;
+
+                var undetermined = games.Any(g => GameDayInactives.ContainsKey(g.Id))
+                    ? _data.GetUndeterminedPlayerTeams()
+                    : new List<KeyValuePair<int, string>>();
+
+                var candidates = new List<GameDayCandidate>();
+                var report = new List<object>();
+
+                foreach (var g in games)
+                {
+                    var lookup = lookups.FirstOrDefault(l => l.GameId == g.Id);
+                    var matched = new List<string>();
+                    var unmatched = new List<string>();
+                    string state;
+
+                    if (GameDayInactives.TryGetValue(g.Id, out var list))
+                    {
+                        state = "published";
+                        var outIds = new HashSet<int>();
+
+                        foreach (var p in list)
+                        {
+                            var hinted = GameDayTeam(g, p.Team);
+                            var other = hinted == null ? null : (hinted == g.HomeTeam ? g.AwayTeam : g.HomeTeam);
+                            Team used = null;
+                            int? id = null;
+
+                            foreach (var t in new[] { hinted, other, g.HomeTeam, g.AwayTeam }.Where(t => t != null).Distinct())
+                            {
+                                id = _data.FindPlayerIdByNameAndTeam(p.Name, t.Code);
+                                if (id != null)
+                                {
+                                    used = t;
+                                    break;
+                                }
+                            }
+
+                            if (id == null)
+                            {
+                                unmatched.Add(p.Name + " (" + p.Team + ")");
+                                continue;
+                            }
+
+                            outIds.Add(id.Value);
+                            matched.Add(p.Name + " (" + used.Code + ")");
+                            candidates.Add(new GameDayCandidate { PlayerId = id.Value, TeamId = used.Id, GameId = g.Id, Status = "Out", Opponent = GameDayOpponent(g, used) });
+                        }
+
+                        foreach (var u in undetermined.Where(u => !outIds.Contains(u.Key)))
+                        {
+                            var team = SameTeamCode(g.HomeTeam, u.Value) ? g.HomeTeam : SameTeamCode(g.AwayTeam, u.Value) ? g.AwayTeam : null;
+                            if (team == null) continue;
+                            candidates.Add(new GameDayCandidate { PlayerId = u.Key, TeamId = team.Id, GameId = g.Id, Status = "Questionable", Opponent = GameDayOpponent(g, team) });
+                        }
+                    }
+                    else
+                    {
+                        state = lookup == null ? "waiting until " + minutesBefore + " min before kickoff" : (lookup.Error ?? "not published yet");
+                    }
+
+                    report.Add(new
+                    {
+                        id = g.Id,
+                        name = g.AwayTeam?.Code + " @ " + g.HomeTeam?.Code,
+                        away = g.AwayTeam?.Name,
+                        home = g.HomeTeam?.Name,
+                        kickoffUtc = DateTime.SpecifyKind(g.GameTime, DateTimeKind.Utc),
+                        kickoffEastern = EasternText(g.GameTime),
+                        inactives = state,
+                        matched,
+                        unmatched,
+                        aiCost = lookup?.Cost
+                    });
+                }
+
+                var result = _data.ApplyGameDayStatuses(candidates);
+                return Ok(new { games = report, result });
+            }
+            finally
+            {
+                Gate.Release();
+            }
+        }
+
+        private async Task<GameDayLookup> GetGameDayInactivesAsync(Game g)
+        {
+            var lookup = new GameDayLookup { GameId = g.Id };
+            var apiKey = _config["InjuryAi:ApiKey"];
+            if (string.IsNullOrEmpty(apiKey))
+            {
+                lookup.Error = "InjuryAi:ApiKey is not set";
+                return lookup;
+            }
+
+            var setup = int.TryParse(_config["GameDayAi:ApiSourceSetupId"], out var s) ? s : 3;
+            var baseUrl = (_config["InjuryAi:BaseUrl"] ?? "https://server.rotomonster.com").TrimEnd('/');
+
+            try
+            {
+                var url = baseUrl + "/api/AIResponse/GenerateAIResponseByQueryTextValue?apiSourceSetupId=" + setup
+                          + "&queryText=" + Uri.EscapeDataString(GameDayPrompt);
+                var body = new Dictionary<string, string>
+                {
+                    ["away"] = g.AwayTeam?.Name ?? "",
+                    ["home"] = g.HomeTeam?.Name ?? "",
+                    ["kickoff"] = EasternText(g.GameTime)
+                };
+
+                using (var request = new HttpRequestMessage(HttpMethod.Post, url))
+                {
+                    request.Headers.Add("X-API-Key", apiKey);
+                    request.Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
+                    using (var response = await AiHttp.SendAsync(request))
+                    {
+                        var text = await response.Content.ReadAsStringAsync();
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            lookup.Error = "AI returned " + (int)response.StatusCode;
+                            return lookup;
+                        }
+
+                        var answer = text;
+                        using (var doc = JsonDocument.Parse(text))
+                        {
+                            var root = doc.RootElement;
+                            if (root.TryGetProperty("cost", out var c) && c.ValueKind == JsonValueKind.Number) lookup.Cost = c.GetDouble();
+                            if (root.TryGetProperty("response", out var r) && r.ValueKind == JsonValueKind.String) answer = r.GetString() ?? "";
+                        }
+
+                        var start = answer.IndexOf('{');
+                        var end = answer.LastIndexOf('}');
+                        if (start < 0 || end <= start)
+                        {
+                            lookup.Error = "AI answer had no JSON";
+                            return lookup;
+                        }
+
+                        using (var doc = JsonDocument.Parse(answer.Substring(start, end - start + 1)))
+                        {
+                            var root = doc.RootElement;
+                            var published = root.TryGetProperty("published", out var p) && p.ValueKind == JsonValueKind.True;
+                            if (published && root.TryGetProperty("inactives", out var items) && items.ValueKind == JsonValueKind.Array)
+                            {
+                                foreach (var item in items.EnumerateArray())
+                                {
+                                    var name = item.ValueKind == JsonValueKind.Object ? Str(item, "name") : null;
+                                    if (!string.IsNullOrWhiteSpace(name))
+                                        lookup.Inactives.Add(new GameDayInactive { Name = name.Trim(), Team = (Str(item, "team") ?? "").Trim() });
+                                }
+                            }
+
+                            if (!published) lookup.Error = "not published yet";
+                            else if (lookup.Inactives.Count == 0) lookup.Error = "AI said published but listed nobody";
+                            else if (lookup.Inactives.Count > 30) lookup.Error = "AI listed " + lookup.Inactives.Count + " players, too many to trust";
+                            else lookup.Published = true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lookup.Error = "AI error: " + ex.Message;
+                _logger.LogWarning(ex, "Game day inactives lookup failed for game {GameId}", g.Id);
+            }
+
+            return lookup;
+        }
+
+        private static Team GameDayTeam(Game g, string hint)
+        {
+            var h = (hint ?? "").Trim();
+            if (h.Length == 0) return null;
+            foreach (var t in new[] { g.HomeTeam, g.AwayTeam })
+            {
+                if (t == null) continue;
+                if (SameTeamCode(t, h)) return t;
+                var name = t.Name ?? "";
+                if (name.Length > 0 && (name.IndexOf(h, StringComparison.OrdinalIgnoreCase) >= 0 || h.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)) return t;
+            }
+            return null;
+        }
+
+        private static bool SameTeamCode(Team t, string code)
+        {
+            return t != null && string.Equals(NormalizeGameDayCode(t.Code), NormalizeGameDayCode(code), StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string NormalizeGameDayCode(string code)
+        {
+            var c = (code ?? "").Trim().ToUpperInvariant();
+            if (c == "JAX") return "JAC";
+            if (c == "WSH") return "WAS";
+            return c;
+        }
+
+        private static string GameDayOpponent(Game g, Team team)
+        {
+            return (g.HomeTeamId == team.Id ? "vs " : "@ ") + (g.HomeTeamId == team.Id ? g.AwayTeam?.Code : g.HomeTeam?.Code);
+        }
+
+        private static string EasternText(DateTime utc)
+        {
+            TimeZoneInfo zone;
+            try { zone = TimeZoneInfo.FindSystemTimeZoneById("America/New_York"); }
+            catch { zone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"); }
+            return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone).ToString("ddd MMM d h:mm tt", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         private static readonly string[] AiStatusTitles = { "Probable", "Questionable", "Doubtful", "Out", "Injured", "Out for season", "Suspended" };
 
         private const string AiStatusPrompt =
