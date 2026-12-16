@@ -14,4 +14,8 @@
 		<PackageReference Include="Microsoft.Extensions.Caching.Abstractions" Version="10.0.8" />
 	</ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\RotoMonsterExternalAPIs\RotoMonsterExternalAPIs.Client.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Text.RegularExpressions;
 using System.Threading;
+using RotoMonsterExternalAPIs.Client.Services.Fantrax;
 
 namespace RotoMonster.Core.Libs
 {
@@ -22,6 +23,38 @@ namespace RotoMonster.Core.Libs
         {
             this.config = config;
             this.logger = logger;
+        }
+
+        private static RotoMonsterFantraxClient fantraxClient;
+        private static readonly object fantraxClientLock = new object();
+
+        private string Download(string url)
+        {
+            return GetFantraxClient().Get(url);
+        }
+
+        private RotoMonsterFantraxClient GetFantraxClient()
+        {
+            if (fantraxClient == null)
+            {
+                lock (fantraxClientLock)
+                {
+                    if (fantraxClient == null)
+                    {
+                        string baseUrl = config["RotoMonsterFantrax:BaseUrl"];
+                        string apiKey = config["RotoMonsterFantrax:ApiKey"];
+
+                        if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiKey) || apiKey == "CHANGEME")
+                        {
+                            throw new InvalidOperationException("RotoMonsterFantrax:BaseUrl and RotoMonsterFantrax:ApiKey must be set.");
+                        }
+
+                        fantraxClient = new RotoMonsterFantraxClient(baseUrl, apiKey);
+                    }
+                }
+            }
+
+            return fantraxClient;
         }
 
         public bool IsEmailValid(string fanTraxEmail)
@@ -64,11 +97,7 @@ namespace RotoMonster.Core.Libs
             try
             {
                 string url = "https://www.fantrax.com/fxea/general/getLeagues?userSecretId=" + fanTraxEmail.Trim();
-                using (var web = new WebClient())
-                {
-                    web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                    data = web.DownloadString(url);
-                }
+                data = Download(url);
 
                 filelib.WriteData(config, "fleagues", fanTraxEmail, "", "json", data);
             }
@@ -122,11 +151,7 @@ namespace RotoMonster.Core.Libs
             string data = "";
             try
             {
-                using (var web = new WebClient())
-                {
-                    web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                    data = web.DownloadString(url);
-                }
+                data = Download(url);
             }
             catch
             {
@@ -332,11 +357,7 @@ namespace RotoMonster.Core.Libs
 
             try
             {
-                using (var web = new WebClient())
-                {
-                    web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                    data = web.DownloadString(url);
-                }
+                data = Download(url);
             }
             catch
             {
@@ -475,11 +496,7 @@ namespace RotoMonster.Core.Libs
             string url = "https://www.fantrax.com/fxea/general/getTeamRosters?leagueId=" + fanTraxLeagueId;
             string data = "";
 
-            using (var web = new WebClient())
-            {
-                web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                data = web.DownloadString(url);
-            }
+            data = Download(url);
 
             try
             {
@@ -524,11 +541,7 @@ namespace RotoMonster.Core.Libs
             string data = "";
             try
             {
-                using (var web = new WebClient())
-                {
-                    web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                    data = web.DownloadString(url);
-                }
+                data = Download(url);
             }
             catch
             {
@@ -615,11 +628,7 @@ namespace RotoMonster.Core.Libs
                 {
                     Delay();
                     url = "https://www.fantrax.com/fxea/general/getLeagueInfo?leagueId=" + userLeague.ProviderLeagueId;
-                    using (var web = new WebClient())
-                    {
-                        web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                        data = web.DownloadString(url);
-                    }
+                    data = Download(url);
 
                     filelib.WriteData(config, "ftww", userAuth.UserId, userLeague.ProviderLeagueId, "json", data);
 
@@ -680,11 +689,7 @@ namespace RotoMonster.Core.Libs
 
             string url = "https://www.fantrax.com/fxea/general/getDraftResults?leagueId=" + fanTraxLeagueId;
             string data = "";
-            using (var web = new WebClient())
-            {
-                web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                data = web.DownloadString(url);
-            }
+            data = Download(url);
 
             JObject rss = JObject.Parse(data);
             if (rss["draftPicks"] != null)
@@ -722,11 +727,7 @@ namespace RotoMonster.Core.Libs
 
             string url = "https://www.fantrax.com/fxea/general/getDraftResults?leagueId=" + userLeague.ProviderLeagueId;
             string data = "";
-            using (var web = new WebClient())
-            {
-                web.Headers.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36");
-                data = web.DownloadString(url);
-            }
+            data = Download(url);
 
             if (userAuth != null)
                 filelib.WriteData(config, "fdraft", userAuth.UserId, userLeague.ProviderLeagueId, "json", data);
