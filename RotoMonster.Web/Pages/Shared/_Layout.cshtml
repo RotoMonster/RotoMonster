@@ -41,7 +41,9 @@
             <link rel="stylesheet" href="~/css/rm.@(sportCss).dark.css" asp-append-version="true" />
         }
     }
-    <link rel="icon" type="image/x-icon" href="https://rotomonster.com/@ViewData["sport"].ToString().ToLower()/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="180x180" href="~/images/sport-logos/@(ViewData["sport"].ToString().ToLower()).png" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/images/sport-logos/@(ViewData["sport"].ToString().ToLower()).svg" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/images/sport-logos/@(ViewData["sport"].ToString().ToLower()).png" asp-append-version="true" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Passion+One&display=swap" rel="stylesheet">
