@@ -5998,3 +5998,12 @@ a.rm-test-tool:hover .rm-test-tool-title, a.rm-test-tool-title:hover { text-deco
 .rm-gl-divider > td { padding: 0 !important; height: 3px; background: var(--color-border, rgba(148,163,184,.4)); border: 0 !important; }
 .rm-pp-gl:not(.rm-pp-gl--all) .rm-gl-older { display: none; }
 .rm-pp-gl-more { margin-top: 0.5rem; }
+.rm-pp-stats-title, .rm-pp-gl-title { font-weight: 700; font-size: 1rem; }
+.rm-pp-gl-title { margin: 1.25rem 0 0.5rem; }
+.rm-gl-upcoming > td { color: var(--color-text-secondary, #64748b); }
+.rm-gl-next-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--brand-primary); color: #fff; }
+.rm-gl-divider > td { padding: 0 !important; height: 3px; background: var(--color-border, rgba(148,163,184,.4)); border: 0 !important; }
+.rm-pp-gl:not(.rm-pp-gl--all) .rm-gl-older { display: none; }
+.rm-pp-gl-more { margin-top: 0.5rem; }
+
+.rm-pp-row.rm-pp-row--profile { align-items: start; }

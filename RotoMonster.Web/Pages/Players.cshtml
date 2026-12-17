@@ -136,6 +136,8 @@
             </div>
         </div>
 
+        <div class="rm-pp-row rm-pp-row--profile @(Model.StatusNews.Cards.Count > 0 || Model.PlayerTweets.Count > 0 ? "" : "rm-pp-row--single")">
+            <div class="rm-pp-col">
         <div class="rm-pp-card rm-pp-stats">
             <div class="rm-pp-stats-bar">
                 <div class="rm-pp-stats-title">Season stats</div>
@@ -149,7 +151,7 @@
             @if (hasGameLog)
             {
                 var glPlayed = Model.GameLogGames.Where(x => !x.IsBreak && x.Game != null).OrderByDescending(x => x.Game.GameDate).ThenByDescending(x => x.Game.Number).ToList();
-                var glUpcoming = Model.UpcomingGames.Take(3).ToList();
+                var glUpcoming = Model.UpcomingGames.Take(3).Reverse().ToList();
                 int glStatCols = (Model.HistoryTableModel.BeforeCategories?.Count ?? 0) + (Model.HistoryTableModel.UserDisplayCategories?.Count ?? 0) + (Model.HistoryTableModel.AfterCategories?.Count ?? 0);
                 int glShow = 10;
                 <div class="rm-pp-gl-title">Game log</div>
@@ -190,7 +192,7 @@
                                 <td>@(Model.SeasonPlayer?.Team?.Code)</td>
                                 @if (glStatCols > 0)
                                 {
-                                    <td colspan="@glStatCols" class="rm-gl-next">@if (ui == 0) {<span class="rm-gl-next-tag">Next</span>}</td>
+                                    <td colspan="@glStatCols" class="rm-gl-next">@if (ui == glUpcoming.Count - 1) {<span class="rm-gl-next-tag">Next</span>}</td>
                                 }
                             </tr>
                         }
@@ -299,16 +301,11 @@
                 }
             }
         </div>
-
+                @{
         bool ppHasNews = Model.StatusNews.Cards.Count > 0 || Model.PlayerTweets.Count > 0;
         bool ppShowUpcoming = !hasGameLog && Model.UpcomingGames.Count > 0;
         bool ppHasMain = ppShowUpcoming || Model.ValueBars.Count >= 2;
-        @if (ppHasMain || ppHasNews)
-        {
-            <div class="rm-pp-row @(ppHasNews && ppHasMain ? "" : "rm-pp-row--single")">
-                @if (ppHasMain)
-                {
-                    <div class="rm-pp-col">
+                }
                         @if (ppShowUpcoming)
                         {
                             <div class="rm-pp-card rm-pp-upcoming">
@@ -385,8 +382,7 @@
                                 </div>
                             </div>
                         }
-                    </div>
-                }
+            </div>
                 @if (ppHasNews)
                 {
                     <div class="rm-pp-card rm-pp-news">
@@ -433,8 +429,7 @@
                         }
                     </div>
                 }
-            </div>
-        }
+        </div>
     }
 </div>
 
