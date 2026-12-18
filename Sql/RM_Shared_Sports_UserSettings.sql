@@ -37,10 +37,15 @@ BEGIN
         Id int IDENTITY(1,1) NOT NULL CONSTRAINT PK_UserSettings PRIMARY KEY,
         UserId nvarchar(450) NOT NULL CONSTRAINT FK_UserSettings_AspNetUsers REFERENCES dbo.AspNetUsers(Id) ON DELETE CASCADE,
         SportId int NULL CONSTRAINT FK_UserSettings_Sports REFERENCES dbo.Sports(Id),
-        Settings nvarchar(max) NOT NULL CONSTRAINT DF_UserSettings_Settings DEFAULT N'{}' CONSTRAINT CK_UserSettings_Json CHECK (ISJSON(Settings) = 1),
+        Settings nvarchar(max) NOT NULL CONSTRAINT DF_UserSettings_Settings DEFAULT N'{}',
         DateAdded datetime2 NOT NULL CONSTRAINT DF_UserSettings_DateAdded DEFAULT SYSUTCDATETIME(),
         UpdatedDate datetime2 NULL
     );
     CREATE UNIQUE INDEX UX_UserSettings_User_Sport ON dbo.UserSettings (UserId, SportId);
 END
+GO
+IF OBJECT_ID('dbo.CK_UserSettings_Json') IS NULL
+   AND CAST(SERVERPROPERTY('ProductMajorVersion') AS int) >= 13
+   AND (SELECT compatibility_level FROM sys.databases WHERE name = DB_NAME()) >= 130
+    EXEC('ALTER TABLE dbo.UserSettings ADD CONSTRAINT CK_UserSettings_Json CHECK (ISJSON(Settings) = 1)');
 GO
