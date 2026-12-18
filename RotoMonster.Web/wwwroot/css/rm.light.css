@@ -6007,3 +6007,28 @@ a.rm-test-tool:hover .rm-test-tool-title, a.rm-test-tool-title:hover { text-deco
 .rm-pp-gl-more { margin-top: 0.5rem; }
 
 .rm-pp-row.rm-pp-row--profile { align-items: start; }
+
+.rm-sup { max-width: 760px; margin: 0 auto; padding: 0.5rem 0 2rem; }
+.rm-sup-head { margin-bottom: 1.25rem; }
+.rm-sup-title { font-size: 1.75rem; font-weight: 800; margin: 0 0 0.35rem; }
+.rm-sup-sub { color: var(--color-text-secondary, #64748b); margin: 0; }
+.rm-sup-card { display: block; border: 1px solid var(--color-border, rgba(148,163,184,.35)); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; background: var(--card-bg, transparent); }
+.rm-sup-field { margin-bottom: 1.1rem; }
+.rm-sup-label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.4rem; }
+.rm-sup-input { border-radius: 10px; padding: 0.6rem 0.8rem; }
+.rm-sup-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-sup-chip-input { position: absolute; opacity: 0; pointer-events: none; }
+.rm-sup-chip { display: inline-block; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--color-border, rgba(148,163,184,.45)); font-size: 0.9rem; font-weight: 600; cursor: pointer; user-select: none; transition: background .15s, border-color .15s, color .15s; }
+.rm-sup-chip:hover { border-color: var(--brand-primary); }
+.rm-sup-chip-input:checked + .rm-sup-chip { background: var(--brand-primary); border-color: var(--brand-primary); color: #fff; }
+.rm-sup-chip-input:focus-visible + .rm-sup-chip { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.rm-sup-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 0.5rem; }
+.rm-sup-send { border-radius: 10px; padding: 0.6rem 1.5rem; font-weight: 700; }
+.rm-sup-note { color: var(--color-text-secondary, #64748b); font-size: 0.9rem; }
+.rm-sup-mine { padding: 1rem 1.25rem; }
+.rm-sup-ticket { display: flex; align-items: baseline; gap: 10px; padding: 0.6rem 0; border-top: 1px solid var(--color-border, rgba(148,163,184,.25)); text-decoration: none; color: inherit; }
+.rm-sup-ticket:first-of-type { border-top: 0; }
+.rm-sup-ticket:hover .rm-sup-ticket-subj { text-decoration: underline; }
+.rm-sup-ticket-num { font-weight: 700; color: var(--brand-primary); }
+.rm-sup-ticket-subj { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-sup-ticket-date { color: var(--color-text-secondary, #64748b); font-size: 0.85rem; white-space: nowrap; }

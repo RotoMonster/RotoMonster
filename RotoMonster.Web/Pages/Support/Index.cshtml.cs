@@ -25,6 +25,7 @@ namespace RotoMonster.Pages.Support
             "League import",
             "Rankings or data",
             "Something is broken",
+            "Feedback or suggestion",
             "Other"
         };
 
