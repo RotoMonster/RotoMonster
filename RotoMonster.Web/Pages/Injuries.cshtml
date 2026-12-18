@@ -1,5 +1,6 @@
 @page
 @model RotoMonster.Pages.InjuriesModel
+@inject RotoMonster.Data.UserSettingsService UserSettings
 @{
     RotoMonster.Core.Libs.ColorLib colorLib = new Core.Libs.ColorLib();
     bool anyReturn = true;
@@ -169,7 +170,8 @@
     var zero = document.getElementById('injpZero');
     var zeroKey = 'rm-injp-zero';
     var newsCards = Array.prototype.slice.call(document.querySelectorAll('.rm-injp-newsstrip .rm-nc-age'));
-    try { if (zero && localStorage.getItem(zeroKey) === '1') zero.checked = true; } catch (e) { }
+    var zeroSaved = '@(UserSettings.Get("rm-injp-zero"))';
+    try { if (zero && (zeroSaved === '1' || (!zeroSaved && localStorage.getItem(zeroKey) === '1'))) zero.checked = true; } catch (e) { }
     var count = document.getElementById('injpCount');
     var none = document.getElementById('injpNone');
     var filters = { group: '', pos: '' };
@@ -228,7 +230,7 @@
     team.addEventListener('change', apply);
     if (mine) mine.addEventListener('change', apply);
     if (zero) zero.addEventListener('change', function () {
-        try { localStorage.setItem(zeroKey, zero.checked ? '1' : '0'); } catch (e) { }
+        try { localStorage.setItem(zeroKey, zero.checked ? '1' : '0'); if (window.rmSetting) rmSetting.save(zeroKey, zero.checked ? '1' : '0'); } catch (e) { }
         apply();
     });
     apply();

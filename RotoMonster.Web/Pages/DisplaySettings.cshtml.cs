@@ -65,6 +65,7 @@ namespace RotoMonster.Pages
         {
             if (RotoMonster.Core.Game.IsDisplayZone(tz))
             {
+                ((RotoMonster.Data.UserSettingsService)HttpContext.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Save("rm_tz", tz, true);
                 Response.Cookies.Append("rm_tz", tz, new Microsoft.AspNetCore.Http.CookieOptions
                 {
                     Expires = DateTimeOffset.UtcNow.AddYears(1),

@@ -267,7 +267,7 @@ namespace RotoMonster.Pages
         private async Task BuildStatusesAsync(CancellationToken ct)
         {
             var options = StatusOptions();
-            var dark = Request.Cookies["monster-theme"] == "dark";
+            var dark = ((RotoMonster.Data.UserSettingsService)HttpContext.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Get("monster-theme") == "dark";
             var sport = string.Equals(_config["Sport"], "MLB", StringComparison.OrdinalIgnoreCase) ? NewsCardSport.MLB : NewsCardSport.NBA;
             var byId = Players().Values.GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First());
 
@@ -441,7 +441,7 @@ namespace RotoMonster.Pages
                 .ToList();
 
             var options = StatusOptions();
-            var dark = Request.Cookies["monster-theme"] == "dark";
+            var dark = ((RotoMonster.Data.UserSettingsService)HttpContext.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Get("monster-theme") == "dark";
             var sport = string.Equals(_config["Sport"], "MLB", StringComparison.OrdinalIgnoreCase) ? NewsCardSport.MLB : NewsCardSport.NBA;
 
             var activeShown = false;

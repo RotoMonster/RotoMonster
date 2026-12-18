@@ -1,5 +1,6 @@
 @page
 @model IndexModel
+@inject RotoMonster.Data.UserSettingsService UserSettings
 @{
     ViewData["Title"] = "";
     RotoMonster.Core.Libs.ColorLib colorLib = new Core.Libs.ColorLib();
@@ -118,9 +119,11 @@
         (function () {
             var d = document.getElementById("rmFrontStatus");
             if (!d) return;
-            try { if (localStorage.getItem("rm-test-open") === "0") d.open = false; } catch (e) { }
+            var saved = '@(UserSettings.Get("rm-test-open"))';
+            try { if (saved === "0" || (!saved && localStorage.getItem("rm-test-open") === "0")) d.open = false; } catch (e) { }
             d.addEventListener("toggle", function () {
                 try { localStorage.setItem("rm-test-open", d.open ? "1" : "0"); } catch (e) { }
+                if (window.rmSetting) rmSetting.save("rm-test-open", d.open ? "1" : "0");
             });
         })();
     </script>

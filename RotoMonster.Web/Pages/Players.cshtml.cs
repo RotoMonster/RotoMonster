@@ -274,7 +274,7 @@ namespace RotoMonster.Pages
                 var dp = new DisplayPlayer();
                 dp.SeasonPlayer = SeasonPlayer;
                 dp.Positions = (PositionSourcePlayers ?? new List<PositionSourcePlayer>()).Select(x => x.Position).Where(x => x != null).ToList();
-                var dark = Request.Cookies["monster-theme"] == "dark";
+                var dark = ((RotoMonster.Data.UserSettingsService)HttpContext.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Get("monster-theme") == "dark";
                 StatusNews.Cards = rows.Where(s => s.PlayerStatusType != null)
                     .Select(s => PlayerNewsCards.FromStatus(s, dp, db.Sport, null, false, dark))
                     .ToList();

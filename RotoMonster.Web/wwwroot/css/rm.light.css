@@ -6032,3 +6032,7 @@ a.rm-test-tool:hover .rm-test-tool-title, a.rm-test-tool-title:hover { text-deco
 .rm-sup-ticket-num { font-weight: 700; color: var(--brand-primary); }
 .rm-sup-ticket-subj { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rm-sup-ticket-date { color: var(--color-text-secondary, #64748b); font-size: 0.85rem; white-space: nowrap; }
+.rm-pt-viewseg button { flex: 1 1 0; text-align: center; white-space: nowrap; }
+.rm-pos-filter { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.rm-pos-filter::before { flex-basis: 100%; }
+.rm-pos-filter .rm-pos-group { display: contents; }

@@ -113,6 +113,7 @@ namespace RotoMonster
             services.AddSingleton(Configuration.GetSection("ZohoDesk").Get<RotoMonsterExternalAPIs.Client.Services.Zoho.ZohoDeskOptions>() ?? new RotoMonsterExternalAPIs.Client.Services.Zoho.ZohoDeskOptions());
             services.AddSingleton(sp => new RotoMonsterExternalAPIs.Client.Services.Zoho.ZohoDeskClient(sp.GetRequiredService<RotoMonsterExternalAPIs.Client.Services.Zoho.ZohoDeskOptions>()));
             services.AddScoped<SupportService>();
+            services.AddScoped<RotoMonster.Data.UserSettingsService>();
             services.AddScoped<AdminTaskService>();
             services.AddScoped<IAdminTaskAction, PostInjuryAction>();
             services.AddScoped<IAdminTaskAction, PostLineupAction>();
@@ -226,7 +227,7 @@ namespace RotoMonster
 
             app.Use(async (context, next) =>
             {
-                RotoMonster.Core.Game.DisplayZoneId = context.Request.Cookies["rm_tz"];
+                RotoMonster.Core.Game.DisplayZoneId = ((RotoMonster.Data.UserSettingsService)context.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Get("rm_tz");
                 await next();
             });
             app.UseCookiePolicy();

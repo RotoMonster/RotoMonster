@@ -1,5 +1,6 @@
 @page
 @model RotoMonster.Pages.PlayerRankingsModel
+@inject RotoMonster.Data.UserSettingsService UserSettings
 @{
     ViewData["Title"] = "Rankings";
     bool isUser = (Model.UserId != null);
@@ -177,7 +178,7 @@
                 </div>
             </span>
 
-            @{ var ptView = ViewContext.HttpContext.Request.Cookies["rmPtView"] ?? "stats"; }
+            @{ var ptView = UserSettings.Get("rmPtView") ?? "stats"; }
             <span class="ms-3 rm-pt-viewseg" id="rmPtView" role="group" aria-label="Show stats or values">
                 <button type="button" data-v="stats" class="@(ptView == "stats" ? "on" : null)">Stats</button>
                 <button type="button" data-v="values" class="@(ptView == "values" ? "on" : null)">Values</button>
@@ -413,11 +414,8 @@
                 table.style.setProperty('--rm-pt-h1', tr.getBoundingClientRect().height + 'px');
             }
             function viewMode() {
-                var v = 'stats';
-                var m = document.cookie.match(/(?:^|;\s*)rmPtView=([^;]+)/);
-                if (m) return decodeURIComponent(m[1]);
-                try { v = localStorage.getItem('rmPtView') || 'stats'; } catch (e) { }
-                return v;
+                var on = document.querySelector('#rmPtView button.on');
+                return on ? on.getAttribute('data-v') : 'stats';
             }
             function applyView(table) {
                 var mode = viewMode();
@@ -438,8 +436,7 @@
                 var b = e.target.closest ? e.target.closest('#rmPtView button') : null;
                 if (!b) return;
                 e.preventDefault();
-                document.cookie = 'rmPtView=' + encodeURIComponent(b.getAttribute('data-v')) + '; path=/; max-age=31536000; samesite=lax';
-                try { localStorage.setItem('rmPtView', b.getAttribute('data-v')); } catch (err) { }
+                rmSetting.save('rmPtView', b.getAttribute('data-v'));
                 document.querySelectorAll('#rmPtView button').forEach(function (x) {
                     x.classList.toggle('on', x === b);
                 });

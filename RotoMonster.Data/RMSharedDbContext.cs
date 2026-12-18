@@ -25,6 +25,8 @@ namespace RotoMonster.Data
         public DbSet<YahooRequest> YahooRequests { get; set; }
         public DbSet<UserInvitation> UserInvitations { get; set; }
         public DbSet<SupportTicket> SupportTickets { get; set; }
+        public DbSet<SharedSport> SharedSports { get; set; }
+        public DbSet<UserSetting> UserSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -36,6 +38,9 @@ namespace RotoMonster.Data
             builder.Entity<UserAuth>().HasKey(s => new { s.UserId });
             builder.Entity<UserAuth>().ToTable("UserAuths");
             builder.Entity<SupportTicket>().ToTable("SupportTickets");
+            builder.Entity<SharedSport>().ToTable("Sports");
+            builder.Entity<SharedSport>().Property(s => s.Id).ValueGeneratedNever();
+            builder.Entity<UserSetting>().ToTable("UserSettings");
 
         }
 

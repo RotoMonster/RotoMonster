@@ -1,5 +1,6 @@
 @page
 @model RotoMonster.Pages.TwitterViewModel
+@inject RotoMonster.Data.UserSettingsService UserSettings
 @{
     ViewData["Title"] = "Admin";
 }
@@ -20,10 +21,10 @@
 (function () {
     var btn = document.getElementById('tv-toggle-all');
     if (!btn) return;
-    function get() { try { return localStorage.getItem('rm-tv-hide-all') === '1'; } catch (e) { return false; } }
+    function get() { var s = '@(UserSettings.Get("rm-tv-hide-all"))'; if (s) return s === '1'; try { return localStorage.getItem('rm-tv-hide-all') === '1'; } catch (e) { return false; } }
     function apply(h) { document.body.classList.toggle('rm-tv-hide-all', h); btn.textContent = h ? 'Show All' : 'Hide All'; btn.classList.toggle('rm-tv-on', h); }
     apply(get());
-    btn.addEventListener('click', function () { var h = !document.body.classList.contains('rm-tv-hide-all'); try { localStorage.setItem('rm-tv-hide-all', h ? '1' : '0'); } catch (e) {} apply(h); });
+    btn.addEventListener('click', function () { var h = !document.body.classList.contains('rm-tv-hide-all'); try { localStorage.setItem('rm-tv-hide-all', h ? '1' : '0'); } catch (e) {} if (window.rmSetting) rmSetting.save('rm-tv-hide-all', h ? '1' : '0'); apply(h); });
 })();
 </script>
             <button type="button" class="btn btn-sm rm-at-b" id="tv-exact">Exact Matches</button>
@@ -31,10 +32,10 @@
 (function () {
     var btn = document.getElementById('tv-exact');
     if (!btn) return;
-    function get() { try { return localStorage.getItem('rm-tv-exact') === '1'; } catch (e) { return false; } }
+    function get() { var s = '@(UserSettings.Get("rm-tv-exact"))'; if (s) return s === '1'; try { return localStorage.getItem('rm-tv-exact') === '1'; } catch (e) { return false; } }
     function apply(on) { document.body.classList.toggle('rm-tv-exact', on); btn.classList.toggle('rm-tv-on', on); }
     apply(get());
-    btn.addEventListener('click', function () { var on = !document.body.classList.contains('rm-tv-exact'); try { localStorage.setItem('rm-tv-exact', on ? '1' : '0'); } catch (e) {} apply(on); });
+    btn.addEventListener('click', function () { var on = !document.body.classList.contains('rm-tv-exact'); try { localStorage.setItem('rm-tv-exact', on ? '1' : '0'); } catch (e) {} if (window.rmSetting) rmSetting.save('rm-tv-exact', on ? '1' : '0'); apply(on); });
 })();
 </script>
             <button type="button" class="btn btn-sm rm-at-b@(Model.State.Paused ? " rm-tv-on" : "")" id="tv-pause">@(Model.State.Paused ? "Resume" : "Pause")</button>

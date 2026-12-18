@@ -1,5 +1,6 @@
 @page
 @model RotoMonster.Pages.ScheduleGridModel
+@inject RotoMonster.Data.UserSettingsService UserSettings
 
 <div class="container-fluid px-4 rm-sgp">
 
@@ -25,9 +26,9 @@
             <span class="rm-sgp-sep"></span>
             <span><span class="rm-sgp-sw rm-sgp-sw--easy"></span>Easier opponents</span>
             <span><span class="rm-sgp-sw rm-sgp-sw--hard"></span>Tougher</span>
-            <button type="button" class="rm-sgp-dismiss" onclick="document.getElementById('rmSgpLegend').hidden=true;try{localStorage.setItem('rmSgpLegendHidden','1')}catch(e){}">Dismiss</button>
+            <button type="button" class="rm-sgp-dismiss" onclick="document.getElementById('rmSgpLegend').hidden=true;try{localStorage.setItem('rmSgpLegendHidden','1')}catch(e){}if(window.rmSetting)rmSetting.save('rmSgpLegendHidden','1');">Dismiss</button>
         </div>
-        <script>try{if(localStorage.getItem('rmSgpLegendHidden')==='1'){document.getElementById('rmSgpLegend').hidden=true}}catch(e){}</script>
+        <script>try{if('@(UserSettings.Get("rmSgpLegendHidden"))'==='1'||localStorage.getItem('rmSgpLegendHidden')==='1'){document.getElementById('rmSgpLegend').hidden=true}}catch(e){}</script>
     }
 
     <form method="post" id="rmScheduleGridForm">

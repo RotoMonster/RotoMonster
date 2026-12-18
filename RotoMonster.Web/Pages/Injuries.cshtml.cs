@@ -117,7 +117,7 @@ namespace RotoMonster.Pages
 
             Rows = Rows.OrderBy(r => r.MinutesAgo).ThenByDescending(r => r.Own ?? -1).ToList();
 
-            var dark = Request.Cookies["monster-theme"] == "dark";
+            var dark = ((RotoMonster.Data.UserSettingsService)HttpContext.RequestServices.GetService(typeof(RotoMonster.Data.UserSettingsService))).Get("monster-theme") == "dark";
             News.Strip = true;
             News.SeeAllUrl = Url.Content("~/News");
             foreach (var r in Rows.OrderBy(r => r.MinutesAgo).Take(40))
