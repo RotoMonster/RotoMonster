@@ -2078,6 +2078,12 @@ namespace RotoMonster.Data
                 return (List<PositionSourcePlayer>)GetCacheItem(cacheId);
 
             var positionSource = (from ps1 in db.PositionSources.AsNoTracking() where ps1.ProviderId == provider.Id select ps1).FirstOrDefault();
+            if (positionSource == null)
+            {
+                var fallback = GetDefaultFantasyProvider();
+                if (fallback != null && fallback.Id != provider.Id) return GetPlayerSeasonPositions(fallback, season);
+                return new List<PositionSourcePlayer>();
+            }
             var psPositionIds = (from p in db.PositionSourcePositions where p.PositionSourceId == positionSource.Id select p.PositionId);
 
             var playerPositions = (from p in db.PositionSourcePlayers.AsNoTracking()
@@ -2914,7 +2920,7 @@ namespace RotoMonster.Data
 
         public List<PositionSourcePlayer> GetUserLeagueSeasonPlayerPositions(UserLeague userLeague, Season season)
         {
-            return GetPlayerSeasonPositions(userLeague != null ? userLeague.FantasyProvider : GetDefaultFantasyProvider(), season);
+            return GetPlayerSeasonPositions(userLeague?.FantasyProvider ?? GetDefaultFantasyProvider(), season);
         }
 
         public string GetUserLeagueScoringSystem(UserLeague userLeague)
