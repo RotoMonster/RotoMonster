@@ -101,12 +101,15 @@ namespace RotoMonster.Pages
             }
 
             UserLeague userLeague = await db.SelectUserLeagueAsync(UserId, await db.GetUserLeagueAsync(UserId, SelectedUserLeagueId));
+            bool hasOwnLeague = userLeague != null;
             if (userLeague == null)
                 userLeague = await db.GetDefaultUserLeagueAsync();
 
             var playerDefaultPositions = db.GetUserLeagueSeasonPlayerPositions(userLeague, season);
             List<OwnershipPlayer> trendingPlayers = db.GetTrendingPlayers();
             var waiverPlayers = await db.GetUserLeagueWaiverPlayersAsync(userLeague);
+            if (!hasOwnLeague)
+                waiverPlayers = waiverPlayers.Take(0).ToList();
             var injuries = await db.GetPlayerInjuriesAsync();
             var playerStatuses = await db.GetActivePlayerStatusesAsync();
 
@@ -264,7 +267,8 @@ namespace RotoMonster.Pages
                                       select dp).ToList();
                         playerTableModel.DisplayPlayers = sorted;
 
-                        await db.FillDisplayPlayerUserLeagueTeamsAsync(userLeague, playerTableModel.DisplayPlayers);
+                        if (hasOwnLeague)
+                            await db.FillDisplayPlayerUserLeagueTeamsAsync(userLeague, playerTableModel.DisplayPlayers);
                     }
                 }
 
