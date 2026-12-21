@@ -276,7 +276,10 @@ namespace RotoMonster.Pages
                     {
                         foreach (var pt in db.GetPlayerTypes())
                         {
-                            foreach (var op in db.GetOwnershipPlayersWithChange(await db.GetUserLeagueCategoryCodeAsync(ul, pt), DateTime.UtcNow, 24))
+                            var ptOwn = db.GetOwnershipPlayersWithChange(await db.GetUserLeagueCategoryCodeAsync(ul, pt), DateTime.UtcNow, 24);
+                            if (ptOwn.Count == 0)
+                                ptOwn = db.GetOwnershipPlayersWithChange(db.GetDefaultCategoriesString(pt).Code, DateTime.UtcNow, 24);
+                            foreach (var op in ptOwn)
                             {
                                 var seasonPlayer = (from sp in seasonPlayers where sp.PlayerId == op.PlayerId && sp.PlayerTypeId == pt.Id select sp).FirstOrDefault();
                                 if (seasonPlayer != null)

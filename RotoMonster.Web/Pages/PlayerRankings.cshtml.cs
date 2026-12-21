@@ -486,6 +486,9 @@ namespace RotoMonster.Pages
 
             List<OwnershipPlayer> ownershipPlayers = db.GetOwnershipPlayersWithChange(leagueCategoriesCode, DateTime.UtcNow, 24);
 
+            if (ownershipPlayers.Count == 0 && leagueCategoriesCode != defCode)
+                ownershipPlayers = db.GetOwnershipPlayersWithChange(defCode, DateTime.UtcNow, 24);
+
             var playerDefaultPositions = db.GetUserLeagueSeasonPlayerPositions(userLeague, displaySeason);
             var positionSourcePositions = (from pp in db.GetPositionSourcePositions(db.GetPositionSource(fantasyProvider)) where pp.PlayerType.Id == selectedPlayerType.Id select pp).ToList();
             GetPositionValuePlayersResult getPositionValuePlayersResult = null;

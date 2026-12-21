@@ -46,6 +46,8 @@ namespace RotoMonster
             {
                 Player = SeasonPlayer.Player;
                 var ops = db.GetOwnershipPlayersWithChange(SelectedUserLeague.GetCategoriesString(SeasonPlayer.PlayerType).Code, DateTime.UtcNow, 24);
+                if (ops.Count == 0)
+                    ops = db.GetOwnershipPlayersWithChange(db.GetDefaultCategoriesString(SeasonPlayer.PlayerType).Code, DateTime.UtcNow, 24);
                 OwnershipPlayer = (from op in ops where op.PlayerId == SeasonPlayer.PlayerId select op).FirstOrDefault();
 
                 HistoryTableModel.CategorySettings = db.GetUserLeagueCategorySettings(SelectedUserLeague, SeasonPlayer.PlayerType);
