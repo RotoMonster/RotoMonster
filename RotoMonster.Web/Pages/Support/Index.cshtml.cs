@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -16,6 +17,7 @@ using RotoMonsterExternalAPIs.Client.Models.Requests;
 
 namespace RotoMonster.Pages.Support
 {
+    [Authorize]
     public class IndexModel : RMPageModel
     {
         public static readonly string[] Categories =
