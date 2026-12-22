@@ -19,6 +19,8 @@ namespace RotoMonster.Data
 {
     public class RMSharedSqlData : IRMSharedData, IYahooTokenStore
     {
+        private static readonly HashSet<string> IdpPositions = new HashSet<string> { "DE", "DT", "DL", "LB", "CB", "S", "DB" };
+
         private readonly RMSharedDbContext db;
         private readonly IConfiguration config;
         private readonly IMemoryCache memoryCache;
@@ -409,6 +411,10 @@ namespace RotoMonster.Data
                             }
                             else
                             {
+                                string displayPosition = playerNode["display_position"]?.InnerText ?? "";
+                                if (positionType == "DP" || displayPosition.Split(',').Any(dp => IdpPositions.Contains(dp.Trim())))
+                                    continue;
+
                                 if (userLeagueMissingPlayers != null)
                                 {
                                     var missingPlayer = new UserLeagueMissingPlayer();

@@ -370,6 +370,88 @@ VALUES ({seasonId}, {year}, {title}, {title}, {startDate.Date}, {endDate.Date}, 
             return map;
         }
 
+        public const int YahooProviderId = 1;
+
+        public async Task SyncYahooIdsAsync(List<SportsDataPlayer> list, Dictionary<string, int> byProviderId, NFLSyncResult result)
+        {
+            var candidates = list
+                .Where(p => !string.IsNullOrEmpty(p.YahooId) && byProviderId.ContainsKey(p.PlayerId))
+                .ToList();
+            if (candidates.Count == 0) return;
+
+            var rows = await _db.Set<FantasyProviderPlayer>()
+                .Where(f => f.FantasyProviderId == YahooProviderId)
+                .Select(f => new { f.PlayerId, f.ProviderId })
+                .ToListAsync();
+
+            var byYahoo = new Dictionary<string, int>();
+            var yahooByPlayer = new Dictionary<int, string>();
+            foreach (var r in rows)
+            {
+                if (!string.IsNullOrEmpty(r.ProviderId)) byYahoo[r.ProviderId] = r.PlayerId;
+                yahooByPlayer[r.PlayerId] = r.ProviderId;
+            }
+
+            var linked = new List<string>();
+            foreach (var p in candidates)
+            {
+                var playerId = byProviderId[p.PlayerId];
+                var name = p.FirstName + " " + p.LastName;
+
+                int other;
+                if (byYahoo.TryGetValue(p.YahooId, out other))
+                {
+                    if (other != playerId)
+                        AddYahooTask("yahoo-taken|" + p.YahooId, "Yahoo ID " + p.YahooId + " for " + name + " (" + playerId + ") is already linked to player " + other + ".", result);
+                    continue;
+                }
+
+                string existing;
+                if (yahooByPlayer.TryGetValue(playerId, out existing))
+                {
+                    AddYahooTask("yahoo-differs|" + playerId, name + " (" + playerId + ") has Yahoo ID " + existing + " but MySportsFeeds says " + p.YahooId + ".", result);
+                    continue;
+                }
+
+                _db.Set<FantasyProviderPlayer>().Add(new FantasyProviderPlayer
+                {
+                    FantasyProviderId = YahooProviderId,
+                    PlayerId = playerId,
+                    ProviderId = p.YahooId
+                });
+                byYahoo[p.YahooId] = playerId;
+                yahooByPlayer[playerId] = p.YahooId;
+                linked.Add(name + " (" + p.YahooId + ")");
+            }
+
+            if (linked.Count > 0)
+            {
+                result.Notes.Add("Linked " + linked.Count + " Yahoo IDs: " + string.Join(", ", linked));
+                AddYahooTask(null, "Linked " + linked.Count + " Yahoo IDs from MySportsFeeds: " + string.Join(", ", linked), result);
+            }
+
+            await _db.SaveChangesAsync();
+        }
+
+        private void AddYahooTask(string dedupeKey, string text, NFLSyncResult result)
+        {
+            if (dedupeKey != null)
+            {
+                if (dedupeKey.Length > 200) dedupeKey = dedupeKey.Substring(0, 200);
+                if (_db.Set<AdminTask>().Any(t => t.DedupeKey == dedupeKey)) return;
+                result.Notes.Add("Needs review: " + text);
+            }
+
+            _db.Set<AdminTask>().Add(new AdminTask
+            {
+                Text = text.Length > 1000 ? text.Substring(0, 997) + "..." : text,
+                Source = "YahooIds",
+                IsAdminOnly = true,
+                DedupeKey = dedupeKey,
+                CreatedAt = DateTime.UtcNow
+            });
+        }
+
         public HashSet<string> IgnoredProviderIds { get; } = new HashSet<string>();
 
         public async Task<Dictionary<string, int>> SyncPlayersAsync(int seasonId, IEnumerable<SportsDataPlayer> players, NFLSyncResult result)
@@ -455,6 +537,8 @@ VALUES ({seasonId}, {year}, {title}, {title}, {startDate.Date}, {endDate.Date}, 
 
                 await _db.SaveChangesAsync();
             }
+
+            await SyncYahooIdsAsync(list, byProviderId, result);
 
             await SyncSeasonPlayersAsync(seasonId, list, byProviderId, result);
 
